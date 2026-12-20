@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 2 : Textes et Titres en HTML5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-500 selection:text-white overflow-x-hidden">
+
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-500 text-slate-950 w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <i class="fa-solid fa-heading text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight text-white">Module 2 : Textes et Titres</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Présentation Interactive & Bac à sable HTML5</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-4">
+                <span id="slide-counter" class="text-xs sm:text-sm font-mono bg-slate-800 px-3 py-1.5 rounded-lg text-slate-300 border border-slate-700">1 / 5</span>
+                <button id="toggle-toc-btn" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition border border-slate-700 flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-list-ul"></i>
+                    <span class="hidden md:inline">Sommaire</span>
+                </button>
+            </div>
+        </div>
+        <div class="w-full bg-slate-800 h-1">
+            <div id="progress-bar" class="bg-gradient-to-r from-amber-500 to-orange-500 h-1 transition-all duration-300" style="width: 20%;"></div>
+        </div>
+    </header>
+
+    <div id="toc-drawer" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden transition-opacity">
+        <div class="fixed right-0 top-0 bottom-0 w-80 bg-slate-900 border-l border-slate-800 p-6 flex flex-col justify-between shadow-2xl">
+            <div>
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+                    <h2 class="font-bold text-lg text-white flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-brand-500"></i> Plan du module
+                    </h2>
+                    <button id="close-toc-btn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <nav id="toc-list" class="space-y-2"></nav>
+            </div>
+            <div class="pt-4 border-t border-slate-800 text-xs text-slate-400 text-center">
+                Astuce : Flèches <kbd class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">←</kbd> <kbd class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">→</kbd> pour naviguer.
+            </div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col justify-center">
+        <div id="slide-container" class="w-full transition-all duration-300"></div>
+    </main>
+
+    <footer class="bg-slate-900/90 border-t border-slate-800 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <button id="prev-btn" class="px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium transition flex items-center gap-2 border border-slate-700 shadow-sm">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Précédent</span>
+            </button>
+            <div id="dots-container" class="hidden sm:flex items-center space-x-2"></div>
+            <button id="next-btn" class="px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold transition flex items-center gap-2 shadow-lg shadow-brand-500/25">
+                <span id="next-btn-text">Suivant</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <div id="toast-notification" class="fixed bottom-20 right-4 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2 z-50 pointer-events-none">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-message">Action effectuée</span>
+    </div>
+
+    <script>
+        const slidesData = [
+            {
+                id: 0,
+                type: 'intro',
+                title: "Hiérarchiser l'Information",
+                subtitle: "Typographie et sémantique du texte",
+                icon: "fa-solid fa-heading",
+                description: "Sur le Web, le texte n'est pas un simple bloc brut. Les balises HTML permettent de structurer vos idées en titres, sous-titres, paragraphes et mots-clés importants pour les lecteurs et Google.",
+                highlights: [
+                    { tag: "<h1> à <h6>", desc: "6 niveaux hiérarchiques de titres et sous-titres." },
+                    { tag: "<p>", desc: "Paragraphe de texte avec espacement automatique." },
+                    { tag: "<strong> & <em>", desc: "Mise en valeur sémantique (gras et italique)." },
+                    { tag: "<br> & <hr>", desc: "Saut de ligne et séparateur thématique." }
+                ],
+                defaultCode: `<div style="font-family: sans-serif; padding: 10px;">
+  <h1 style="color: #d97706; margin: 0;">Titre Principal (H1)</h1>
+  <h2 style="color: #334155; font-size: 1.1em;">Sous-titre de section (H2)</h2>
+  <p>Voici un paragraphe avec un mot <strong>très important</strong> et une <em>nuance subtile</em>.</p>
+</div>`
+            },
+            {
+                id: 1,
+                type: 'lesson',
+                title: "1. Les 6 Niveaux de Titres : <h1> à <h6>",
+                subtitle: "Structurer le plan logique du document",
+                icon: "fa-solid fa-layer-group",
+                description: "Les titres agissent comme la table des matières de votre page. Les moteurs de recherche analysent leur hiérarchie pour comprendre le sujet principal de votre site.",
+                tags: [
+                    { name: "<h1>", role: "Titre principal unique de la page. Il résume le sujet global." },
+                    { name: "<h2> & <h3>", role: "Titres de sections majeures (<h2>) et sous-sections (<h3>)." },
+                    { name: "<h4> à <h6>", role: "Sous-niveaux détaillés, rarement utilisés au-delà de <h4>." },
+                    { name: "Bonne pratique SEO", role: "Ne choisissez jamais un <hn> pour sa taille visuelle (utilisez CSS pour cela), mais pour son rang logique." }
+                ],
+                defaultCode: `<div style="font-family: sans-serif; line-height: 1.3;">
+  <h1 style="margin: 2px 0;">Niveau 1 (h1)</h1>
+  <h2 style="margin: 2px 0;">Niveau 2 (h2)</h2>
+  <h3 style="margin: 2px 0;">Niveau 3 (h3)</h3>
+  <h4 style="margin: 2px 0;">Niveau 4 (h4)</h4>
+  <h5 style="margin: 2px 0;">Niveau 5 (h5)</h5>
+  <h6 style="margin: 2px 0;">Niveau 6 (h6)</h6>
+</div>`
+            },
+            {
+                id: 2,
+                type: 'lesson',
+                title: "2. Paragraphes & Emphase : <p>, <strong>, <em>",
+                subtitle: "Rédiger et accentuer le propos",
+                icon: "fa-solid fa-align-left",
+                description: "Le navigateur ignore les retours à la ligne dans votre code source. Il faut donc encapsuler chaque bloc de texte dans <p> et signaler les mots clés avec des balises sémantiques.",
+                tags: [
+                    { name: "<p>", role: "Définit un paragraphe. Le navigateur ajoute automatiquement une marge au-dessus et en dessous." },
+                    { name: "<strong>", role: "Indique une forte importance ou urgence. Affiché en gras et privilégié par Google." },
+                    { name: "<em>", role: "Signale une emphase (intonation particulière). Affiché en italique." },
+                    { name: "Différence <b> / <i>", role: "<b> et <i> sont purement visuels, tandis que <strong> et <em> ont un vrai sens sémantique." }
+                ],
+                defaultCode: `<div style="font-family: sans-serif; padding: 8px;">
+  <p>Premier paragraphe : HTML ignore les espaces multiples      et les sauts à la ligne dans le code.</p>
+  <p>Deuxième paragraphe : Attention, <strong>cette action est irréversible</strong> ! Vous devez <em>vraiment</em> vérifier.</p>
+</div>`
+            },
+            {
+                id: 3,
+                type: 'lesson',
+                title: "3. Ruptures de Flux : <br> et <hr>",
+                subtitle: "Balises orphelines (auto-fermantes)",
+                icon: "fa-solid fa-scissors",
+                description: "Certaines balises n'ont pas besoin de balise fermante car elles ne contiennent pas de texte : elles insèrent un élément ponctuel directement dans le flux.",
+                tags: [
+                    { name: "<br>", role: "Break : force un retour à la ligne simple sans créer un nouveau paragraphe (utile pour les adresses postales ou poèmes)." },
+                    { name: "<hr>", role: "Horizontal Rule : trace une ligne horizontale pour marquer une séparation thématique entre deux scènes." }
+                ],
+                defaultCode: `<div style="font-family: sans-serif; padding: 8px;">
+  <p><strong>Adresse de contact :</strong><br>
+  12 Rue du Web<br>
+  75000 Paris</p>
+  <hr style="border: 1px solid #cbd5e1;">
+  <p>Section suivante après la rupture thématique.</p>
+</div>`
+            },
+            {
+                id: 4,
+                type: 'quiz',
+                title: "Quiz : Textes et Titres",
+                subtitle: "Testez votre maîtrise de la typographie HTML5",
+                icon: "fa-solid fa-trophy",
+                questions: [
+                    {
+                        question: "Combien de balises <h1> est-il recommandé d'avoir par page web ?",
+                        options: ["Autant que nécessaire", "Une seule pour le titre principal", "Aucune, il faut utiliser <h6>", "Exactement trois"],
+                        correct: 1,
+                        explanation: "Une seule balise <h1> par page permet d'indiquer clairement le sujet central aux moteurs de recherche et aux lecteurs d'écran."
+                    },
+                    {
+                        question: "Quelle balise donne une importance sémantique forte (affichée en gras) ?",
+                        options: ["<em>", "<br>", "<strong>", "<p>"],
+                        correct: 2,
+                        explanation: "<strong> indique une importance forte et s'affiche en gras, contrairement à <em> qui s'affiche en italique."
+                    },
+                    {
+                        question: "Quelle balise trace une ligne horizontale de séparation ?",
+                        options: ["<br>", "<line>", "<hr>", "<sep>"],
+                        correct: 2,
+                        explanation: "<hr> (Horizontal Rule) crée une rupture thématique matérialisée par un filet horizontal."
+                    }
+                ]
+            }
+        ];
+
+        let currentSlideIndex = 0;
+        let quizState = { answers: {}, submitted: false };
+
+        const slideContainer = document.getElementById('slide-container');
+        const slideCounter = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnText = document.getElementById('next-btn-text');
+        const dotsContainer = document.getElementById('dots-container');
+        const tocDrawer = document.getElementById('toc-drawer');
+        const tocList = document.getElementById('toc-list');
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+
+        function copyCode(textareaId) {
+            const textarea = document.getElementById(textareaId);
+            if (!textarea) return;
+            textarea.select();
+            document.execCommand('copy');
+            window.getSelection().removeAllRanges();
+            showToast("Code copié dans le presse-papier !");
+        }
+
+        function updateLivePreview(code) {
+            const iframe = document.getElementById('live-preview-frame');
+            if (!iframe) return;
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            doc.open();
+            doc.write(code);
+            doc.close();
+        }
+
+        function resetCode() {
+            const slide = slidesData[currentSlideIndex];
+            const editor = document.getElementById('code-editor');
+            if (editor && slide.defaultCode) {
+                editor.value = slide.defaultCode;
+                updateLivePreview(slide.defaultCode);
+                showToast("Code réinitialisé !");
+            }
+        }
+
+        function initNavigationUI() {
+            tocList.innerHTML = slidesData.map((slide, idx) => `
+                <button onclick="goToSlide(${idx}); toggleToc(false);" 
+                    class="w-full text-left px-3 py-2.5 rounded-xl text-sm transition flex items-center gap-3 ${idx === currentSlideIndex ? 'bg-brand-500/20 text-brand-500 font-semibold border border-brand-500/30' : 'text-slate-300 hover:bg-slate-800'}">
+                    <i class="${slide.icon} w-5 text-center"></i>
+                    <span class="truncate">${slide.title}</span>
+                </button>
+            `).join('');
+
+            dotsContainer.innerHTML = slidesData.map((_, idx) => `
+                <button onclick="goToSlide(${idx})" 
+                    class="h-2.5 rounded-full transition-all duration-300 ${idx === currentSlideIndex ? 'w-8 bg-brand-500' : 'w-2.5 bg-slate-700 hover:bg-slate-500'}">
+                </button>
+            `).join('');
+        }
+
+        function toggleToc(forceState) {
+            const isHidden = tocDrawer.classList.contains('hidden');
+            const shouldShow = forceState !== undefined ? forceState : isHidden;
+            tocDrawer.classList.toggle('hidden', !shouldShow);
+        }
+
+        function renderSlide() {
+            const slide = slidesData[currentSlideIndex];
+            slideCounter.textContent = `${currentSlideIndex + 1} / ${slidesData.length}`;
+            progressBar.style.width = `${((currentSlideIndex + 1) / slidesData.length) * 100}%`;
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtnText.textContent = currentSlideIndex === slidesData.length - 1 ? "Recommencer" : "Suivant";
+            initNavigationUI();
+
+            if (slide.type === 'intro') renderIntroSlide(slide);
+            else if (slide.type === 'lesson') renderLessonSlide(slide);
+            else if (slide.type === 'quiz') renderQuizSlide(slide);
+
+            if (slide.defaultCode) {
+                setTimeout(() => updateLivePreview(slide.defaultCode), 50);
+            }
+        }
+
+        function renderIntroSlide(slide) {
+            slideContainer.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-500 text-sm font-medium">
+                            <i class="${slide.icon}"></i>
+                            <span>Module 2 • Typographie</span>
+                        </div>
+                        <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">${slide.title}</h2>
+                        <p class="text-lg text-slate-300 leading-relaxed">${slide.description}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            ${slide.highlights.map(item => `
+                                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                                    <code class="text-brand-500 font-mono font-semibold text-sm block mb-1">${escapeHtml(item.tag)}</code>
+                                    <p class="text-xs text-slate-400">${item.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="lg:col-span-6">
+                        ${renderSandboxComponent(slide.defaultCode, "Testez les titres et paragraphes")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLessonSlide(slide) {
+            slideContainer.innerHTML = `
+                <div class="space-y-6">
+                    <div class="border-b border-slate-800 pb-5">
+                        <div class="flex items-center gap-3 text-brand-500 font-semibold text-sm mb-1">
+                            <i class="${slide.icon}"></i>
+                            <span>${slide.subtitle}</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-white">${slide.title}</h2>
+                        <p class="text-slate-300 mt-2 max-w-4xl text-sm sm:text-base leading-relaxed">${slide.description}</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div class="lg:col-span-5 space-y-3">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-code text-brand-500"></i> Explication détaillée
+                            </h3>
+                            ${slide.tags.map(t => `
+                                <div class="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl">
+                                    <code class="font-mono text-sm font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded inline-block mb-1">${escapeHtml(t.name)}</code>
+                                    <p class="text-sm text-slate-300">${t.role}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="lg:col-span-7">
+                            ${renderSandboxComponent(slide.defaultCode, "Éditeur en direct (Modifiez le code !)")}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSandboxComponent(code, label) {
+            return `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                    <div class="bg-slate-950 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="text-xs font-mono text-slate-400 ml-2">${label}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetCode()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Réinitialiser
+                            </button>
+                            <button onclick="copyCode('code-editor')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Copier
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-slate-950/60">
+                        <textarea id="code-editor" oninput="updateLivePreview(this.value)" spellcheck="false"
+                            class="w-full h-44 sm:h-48 bg-transparent text-emerald-400 font-mono text-xs sm:text-sm focus:outline-none resize-y leading-relaxed">${code}</textarea>
+                    </div>
+                    <div class="bg-slate-800/80 px-4 py-1.5 text-xs font-semibold text-slate-300 flex items-center justify-between border-y border-slate-700">
+                        <span><i class="fa-solid fa-eye text-brand-500 mr-1.5"></i> Résultat dans le navigateur</span>
+                        <span class="text-[11px] text-slate-400 font-normal">Mise à jour instantanée</span>
+                    </div>
+                    <div class="bg-white h-48 sm:h-52 w-full">
+                        <iframe id="live-preview-frame" class="w-full h-full border-0"></iframe>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuizSlide(slide) {
+            let score = 0;
+            if (quizState.submitted) {
+                slide.questions.forEach((q, idx) => { if (quizState.answers[idx] === q.correct) score++; });
+            }
+
+            slideContainer.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="text-center space-y-2">
+                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 text-2xl mb-2">
+                            <i class="${slide.icon}"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white">${slide.title}</h2>
+                        <p class="text-slate-400">${slide.subtitle}</p>
+                    </div>
+                    ${quizState.submitted ? `
+                        <div class="bg-gradient-to-r from-slate-900 to-slate-800 border border-brand-500/40 p-6 rounded-2xl text-center space-y-3 shadow-lg">
+                            <p class="text-lg text-slate-300">Votre score final :</p>
+                            <div class="text-4xl font-extrabold text-brand-500">${score} / ${slide.questions.length}</div>
+                            <button onclick="resetQuiz()" class="mt-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm rounded-xl border border-slate-700 transition">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Retenter le quiz
+                            </button>
+                        </div>
+                    ` : ''}
+                    <div class="space-y-4">
+                        ${slide.questions.map((q, qIdx) => {
+                            const selected = quizState.answers[qIdx];
+                            return `
+                                <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-3">
+                                    <p class="font-semibold text-white text-base"><span class="text-brand-500 font-mono mr-2">${qIdx + 1}.</span>${escapeHtml(q.question)}</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        ${q.options.map((opt, oIdx) => {
+                                            let btnClass = "bg-slate-800/70 hover:bg-slate-800 border-slate-700 text-slate-200";
+                                            if (quizState.submitted) {
+                                                if (oIdx === q.correct) btnClass = "bg-emerald-500/20 border-emerald-500 text-emerald-300 font-semibold";
+                                                else if (selected === oIdx) btnClass = "bg-rose-500/20 border-rose-500 text-rose-300";
+                                                else btnClass = "bg-slate-900 border-slate-800 text-slate-500 opacity-60";
+                                            } else if (selected === oIdx) btnClass = "bg-brand-500/20 border-brand-500 text-white font-semibold";
+                                            return `
+                                                <button onclick="selectQuizOption(${qIdx}, ${oIdx})" ${quizState.submitted ? 'disabled' : ''}
+                                                    class="text-left px-4 py-3 rounded-xl border font-mono text-sm transition flex items-center justify-between ${btnClass}">
+                                                    <span>${escapeHtml(opt)}</span>
+                                                    ${quizState.submitted && oIdx === q.correct ? '<i class="fa-solid fa-check text-emerald-400"></i>' : ''}
+                                                    ${quizState.submitted && selected === oIdx && oIdx !== q.correct ? '<i class="fa-solid fa-xmark text-rose-400"></i>' : ''}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                    ${quizState.submitted ? `<div class="text-xs text-slate-300 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80 mt-2"><i class="fa-solid fa-circle-info text-amber-400 mr-1.5"></i> ${escapeHtml(q.explanation)}</div>` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    ${!quizState.submitted ? `<div class="text-center pt-2"><button onclick="submitQuiz()" class="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg transition">Valider mes réponses</button></div>` : ''}
+                </div>
+            `;
+        }
+
+        function selectQuizOption(qIdx, oIdx) { if (!quizState.submitted) { quizState.answers[qIdx] = oIdx; renderSlide(); } }
+        function submitQuiz() {
+            if (Object.keys(quizState.answers).length < slidesData[currentSlideIndex].questions.length) {
+                showToast("Répondez à toutes les questions avant de valider !");
+                return;
+            }
+            quizState.submitted = true;
+            renderSlide();
+        }
+        function resetQuiz() { quizState = { answers: {}, submitted: false }; renderSlide(); }
+        function goToSlide(index) { if (index >= 0 && index < slidesData.length) { currentSlideIndex = index; renderSlide(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+        function nextSlide() { currentSlideIndex < slidesData.length - 1 ? goToSlide(currentSlideIndex + 1) : (resetQuiz(), goToSlide(0)); }
+        function prevSlide() { if (currentSlideIndex > 0) goToSlide(currentSlideIndex - 1); }
+        function escapeHtml(unsafe) { return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+        document.getElementById('toggle-toc-btn').addEventListener('click', () => toggleToc(true));
+        document.getElementById('close-toc-btn').addEventListener('click', () => toggleToc(false));
+        tocDrawer.addEventListener('click', (e) => { if (e.target === tocDrawer) toggleToc(false); });
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === 'Escape') toggleToc(false);
+        });
+        window.addEventListener('DOMContentLoaded', renderSlide);
+    </script>
+</body>
+</html>
