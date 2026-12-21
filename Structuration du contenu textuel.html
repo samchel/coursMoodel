@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structuration du contenu textuel – HTML5</title>
+<style>
+:root{
+  --bg:#f2f7fe;--surface:#ffffff;--surface2:#eaf3ff;--text:#0b2545;--muted:#4b6285;
+  --primary:#0b3d91;--accent:#2f9bff;--border:#d3e3f8;
+  --btn-bg:#0b3d91;--btn-text:#ffffff;--btn2-bg:#e3f0ff;--btn2-text:#0b3d91;
+  --ok:#127a43;--ok-bg:#e4f6ec;--ko:#b3261e;--ko-bg:#fdeceb;
+  --shadow:0 6px 20px rgba(11,61,145,.08);
+  --head-bg:linear-gradient(120deg,#0a2a63,#0b3d91 60%,#1f6fd6);
+}
+[data-theme="dark"]{
+  --bg:#06122a;--surface:#0d2145;--surface2:#12305e;--text:#e8f1ff;--muted:#a3b8d9;
+  --primary:#7cc4ff;--accent:#4ea1ff;--border:#1f3b6e;
+  --btn-bg:#4ea1ff;--btn-text:#04162f;--btn2-bg:#16396f;--btn2-text:#dcecff;
+  --ok:#6ee7a1;--ok-bg:#0f3a28;--ko:#ff9a92;--ko-bg:#3d1a1d;
+  --shadow:0 6px 20px rgba(0,0,0,.35);
+  --head-bg:linear-gradient(120deg,#04122b,#0a2a63 60%,#0b3d91);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- En-tête ---------- */
+.top{flex:none;background:var(--head-bg);color:#fff;padding:10px clamp(12px,3vw,32px) 0}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{flex:none;width:36px;height:36px;border-radius:9px;background:#fff;color:#0b3d91;display:grid;place-items:center;font-weight:800;font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.brand b{display:block;font-size:15px;line-height:1.2}
+.brand span{display:block;font-size:12.5px;opacity:.85}
+.theme-btn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font-size:14px}
+.theme-btn:hover{background:rgba(255,255,255,.28)}
+.progress-wrap{margin-top:10px;padding-bottom:10px}
+.progress-label{font-size:13px;opacity:.95;margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}
+.progress{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.progress>i{display:block;height:100%;width:0;background:#8fd0ff;border-radius:99px;transition:width .35s ease}
+
+/* ---------- Diapositives ---------- */
+main{flex:1;min-height:0;position:relative}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:22px clamp(14px,4vw,48px) 34px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide{animation:none}.progress>i{transition:none}}
+.inner{max-width:1180px;margin:0 auto}
+.eyebrow{display:inline-block;background:var(--surface2);color:var(--primary);border:1px solid var(--border);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:3px 12px;border-radius:99px}
+.s-title{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:10px 0 8px;color:var(--primary)}
+.lead{font-size:clamp(17px,2.2vw,19.5px);color:var(--text);max-width:880px;margin:0 0 18px}
+.sub{font-size:19px;margin:0 0 8px;color:var(--primary)}
+code.i,.i{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--surface2);color:var(--primary);padding:1px 7px;border-radius:6px;font-size:.92em;border:1px solid var(--border)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h3.ct{margin:0 0 8px;font-size:18px;color:var(--primary)}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+.stack>*+*{margin-top:12px}
+.label{display:inline-block;font-weight:700;font-size:13px;padding:3px 11px;border-radius:99px;margin-bottom:8px}
+.label.before{background:#e8ebf0;color:#3b4658}
+.label.after{background:#dff0ff;color:#0b3d91;border:1px solid #9fcdfb}
+.label.render{background:var(--btn-bg);color:var(--btn-text)}
+.label.codeL{background:#0b1b36;color:#cfe5ff}
+[data-theme="dark"] .label.before{background:#26354f;color:#d0daea}
+[data-theme="dark"] .label.after{background:#12305e;color:#cfe8ff;border-color:#2f5fa8}
+.note{background:var(--surface2);border-left:5px solid var(--accent);border-radius:10px;padding:12px 16px;margin:14px 0 0}
+.note b{color:var(--primary)}
+.ico{font-size:30px;line-height:1}
+ul.clean{margin:6px 0 0;padding-left:20px}
+ul.clean li{margin:4px 0}
+
+/* ---------- Boutons ---------- */
+.btn{border:0;background:var(--btn-bg);color:var(--btn-text);padding:10px 18px;border-radius:10px;font-weight:700}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.sec{background:var(--btn2-bg);color:var(--btn2-text);border:1px solid var(--border)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.toggle[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-text)}
+
+/* ---------- Onglets ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.tabs button{background:var(--btn2-bg);color:var(--btn2-text);border:1px solid var(--border);padding:8px 16px;border-radius:10px;font-weight:700}
+.tabs button[aria-selected="true"]{background:var(--btn-bg);color:var(--btn-text);border-color:transparent}
+
+/* ---------- Faux navigateur et page ---------- */
+.browser{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);min-width:0}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.bar i{width:11px;height:11px;border-radius:50%;background:#ff6b6b;display:block;flex:none}
+.bar i:nth-child(2){background:#ffc94d}.bar i:nth-child(3){background:#4cd38a}
+.bar .url{margin-left:8px;flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:2px 12px;font-size:13px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page{background:#fff;color:#1b1b1b;font:16px/1.5 Arial,Helvetica,sans-serif;padding:14px 18px;overflow-wrap:anywhere}
+.page h1,.page h2,.page h3,.page h4,.page h5,.page h6{font-family:Arial,Helvetica,sans-serif;font-weight:bold;line-height:1.2;color:#111;letter-spacing:0}
+.page h1{font-size:2em;margin:.67em 0}
+.page h2{font-size:1.5em;margin:.83em 0}
+.page h3{font-size:1.17em;margin:1em 0}
+.page h4{font-size:1em;margin:1.33em 0}
+.page h5{font-size:.83em;margin:1.67em 0}
+.page h6{font-size:.67em;margin:2.33em 0}
+.page p{margin:1em 0;font-size:16px}
+.page hr{border:0;border-top:2px solid #94a3b8;margin:1em 0}
+.page>:first-child{margin-top:0}
+.page>:last-child{margin-bottom:0}
+.page .is-focus{outline:3px solid #2f9bff;outline-offset:3px;background:#e6f2ff;border-radius:4px}
+.page.show-blocks p{outline:2px dashed #2f9bff;outline-offset:2px;background:#eef6ff}
+/* Niveaux colorés */
+.page.hl>h1,.page.hl>h2,.page.hl>h3,.page.hl>p{position:relative;padding:.3em 3.4em .3em .6em;border-radius:4px;border-left:6px solid}
+.page.hl>h1{border-color:#0b3d91;background:#e1eafb}
+.page.hl>h2{border-color:#1f6fd6;background:#e6f0fd}
+.page.hl>h3{border-color:#12a8c9;background:#e0f5fa}
+.page.hl>p{border:2px dashed #8a97ad;border-left:6px dashed #8a97ad;background:#f4f5f8}
+.page.hl>h1::after,.page.hl>h2::after,.page.hl>h3::after,.page.hl>p::after{position:absolute;right:6px;top:6px;font:700 11px/1 ui-monospace,Consolas,monospace;color:#fff;padding:3px 7px;border-radius:99px}
+.page.hl>h1::after{content:"h1";background:#0b3d91}
+.page.hl>h2::after{content:"h2";background:#1f6fd6}
+.page.hl>h3::after{content:"h3";background:#12a8c9}
+.page.hl>p::after{content:"p";background:#6b7a93}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.legend span{font:700 13px ui-monospace,Consolas,monospace;color:#fff;padding:3px 10px;border-radius:99px}
+
+/* ---------- Blocs de code ---------- */
+.codeblock{background:#0b1b36;border:1px solid #1d3a6e;border-radius:12px;overflow:hidden;min-width:0}
+.cb-head{display:flex;justify-content:space-between;align-items:center;background:#12294f;color:#9db4d6;padding:6px 12px;font:600 12.5px ui-monospace,Consolas,monospace}
+.cb-copy{background:transparent;color:#cfe5ff;border:1px solid #3b5d94;border-radius:8px;padding:2px 10px;font-size:12.5px}
+.cb-copy:hover{background:#1d3a6e}
+pre.code{margin:0;padding:12px 8px;overflow:auto;color:#e6edf7;font:13.5px/1.65 ui-monospace,Menlo,Consolas,monospace;white-space:pre;tab-size:2}
+.line{display:block;border-left:4px solid transparent;padding:0 10px 0 8px}
+.line:empty::before{content:"\200b"}
+.tk-t{color:#7cc4ff;font-weight:600}.tk-p{color:#6f8fbf}.tk-c{color:#8393ad;font-style:italic}
+.tk-a{color:#ffcf8a}.tk-v{color:#9be2a5}
+.lv .line.l-h1{border-left-color:#7aa8ff;background:rgba(122,168,255,.18)}
+.lv .line.l-h2{border-left-color:#4ea1ff;background:rgba(78,161,255,.15)}
+.lv .line.l-h3{border-left-color:#3fd0e8;background:rgba(63,208,232,.13)}
+.lv .line.l-p{border-left-color:#8a97ad;background:rgba(138,151,173,.12)}
+.line.is-focus{background:rgba(79,163,255,.32)!important;border-left-color:#8fd0ff}
+
+/* ---------- Éditeur ---------- */
+.editor{position:relative;height:360px;background:#0b1b36;overflow:hidden}
+.ed-hl,.ed-ta{position:absolute;inset:0;margin:0;border:0;padding:12px 14px;font:14px/1.65 ui-monospace,Menlo,Consolas,monospace;tab-size:2;white-space:pre;letter-spacing:normal;word-spacing:normal}
+.ed-hl{overflow:hidden;color:#e6edf7;padding-bottom:40px;padding-right:40px;pointer-events:none}
+.ed-ta{width:100%;height:100%;resize:none;background:transparent;color:transparent;caret-color:#fff;overflow:auto;outline:none}
+.ed-ta::selection{background:rgba(79,163,255,.45)}
+.edwrap{border:1px solid #1d3a6e;border-radius:12px;overflow:hidden;background:#0b1b36}
+.edwrap:focus-within{outline:3px solid var(--accent)}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#12294f;border-bottom:1px solid #1d3a6e;align-items:center}
+.toolbar .tl{color:#9db4d6;font-size:12.5px;margin-right:4px}
+.toolbar button{background:#1d3a6e;color:#e6f1ff;border:1px solid #3b5d94;border-radius:8px;padding:3px 10px;font:600 13px ui-monospace,Consolas,monospace}
+.toolbar button:hover{background:#2c5198}
+iframe.preview{display:block;width:100%;height:360px;border:0;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:28px}
+.chip{font:600 12.5px ui-monospace,Consolas,monospace;background:var(--surface2);color:var(--primary);border:1px solid var(--border);padding:2px 9px;border-radius:99px}
+.status{font-size:14px;color:var(--muted);min-height:22px;margin:6px 0 0}
+
+/* ---------- Tableaux, retour ---------- */
+table.cmp{width:100%;border-collapse:collapse;font-size:15.5px}
+table.cmp th,table.cmp td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+table.cmp th{background:var(--btn-bg);color:var(--btn-text)}
+table.cmp td:first-child{font-weight:700;background:var(--surface2);color:var(--primary)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.pills button{font:700 15px ui-monospace,Consolas,monospace;background:var(--btn2-bg);color:var(--btn2-text);border:1px solid var(--border);border-radius:10px;padding:6px 14px}
+.pills button[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-text)}
+.info{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;min-height:48px}
+.fb{border-radius:12px;padding:14px 16px;border:1px solid var(--border);background:var(--surface);margin-bottom:12px}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb.ko{background:var(--ko-bg);border-color:var(--ko)}
+.fb h3{margin:0 0 6px;font-size:18px}
+.fb.ok h3{color:var(--ok)}.fb.ko h3{color:var(--ko)}
+ul.checks{list-style:none;margin:8px 0 0;padding:0}
+ul.checks li{padding:6px 0 6px 30px;position:relative;border-top:1px dashed var(--border)}
+ul.checks li::before{position:absolute;left:4px;top:6px;font-weight:800}
+ul.checks li.y::before{content:"✓";color:var(--ok)}
+ul.checks li.n::before{content:"✗";color:var(--ko)}
+.hier{list-style:none;margin:6px 0 0;padding:0}
+.hier ul{list-style:none;margin:6px 0 0;padding-left:22px;border-left:2px solid var(--border)}
+.hier li{margin:6px 0}
+.tg{font:700 13px ui-monospace,Consolas,monospace;color:#fff;padding:2px 9px;border-radius:99px;margin-right:6px}
+.t1{background:#0b3d91}.t2{background:#1f6fd6}.t3{background:#12a8c9}.tp{background:#6b7a93}
+
+/* ---------- Navigation ---------- */
+.nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border-top:1px solid var(--border);padding:10px clamp(10px,3vw,32px)}
+.stepper{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.stepper button{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:var(--surface);color:var(--muted);font-weight:700;font-size:14px;padding:0}
+.stepper button[aria-current="step"]{background:var(--btn-bg);color:var(--btn-text);border-color:transparent}
+.stepper button.done{border-color:var(--accent);color:var(--primary)}
+@media (max-width:620px){
+  body{font-size:16px}
+  .nav .lbl{display:none}
+  .stepper button{width:30px;height:30px;font-size:13px}
+  .stepper{gap:4px}
+  .brand span{display:none}
+  .editor,iframe.preview{height:300px}
+}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Cette présentation interactive nécessite JavaScript.</p></noscript>
+
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">&lt;/&gt;</div>
+      <div><b>HTML5 – Chapitre 6</b><span>Structuration du contenu textuel</span></div>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false">🌙 Mode sombre</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span id="slideLabel" aria-live="polite"></span><span id="pct"></span></div>
+    <div class="progress" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+  </div>
+</header>
+
+<main>
+<!-- ================= ÉCRAN 1 ================= -->
+<section class="slide" id="s1" aria-label="Écran 1 : Introduction">
+<div class="inner">
+  <span class="eyebrow">Écran 1 · Introduction</span>
+  <h2 class="s-title">Structuration du contenu textuel</h2>
+  <p class="lead">Une page Web est surtout faite de texte. Pour que ce texte soit facile à lire et à comprendre, il faut l'organiser avec des <b>balises HTML</b> : des titres, des sous-titres et des paragraphes.</p>
+
+  <div class="grid-3">
+    <div class="card"><div class="ico">📖</div><h3 class="ct">Lire plus facilement</h3><p style="margin:0">Les titres et les paragraphes guident l'œil du lecteur.</p></div>
+    <div class="card"><div class="ico">🧭</div><h3 class="ct">Trouver vite l'information</h3><p style="margin:0">Les titres montrent comment la page est organisée.</p></div>
+    <div class="card"><div class="ico">🤖</div><h3 class="ct">Être compris par le navigateur</h3><p style="margin:0">Le navigateur sait quel texte est un titre et quel texte est un paragraphe.</p></div>
+  </div>
+
+  <h3 class="sub" style="margin-top:22px">Le même texte, avec et sans structure</h3>
+  <div class="grid-2">
+    <div>
+      <span class="label before">❌ Sans structure</span>
+      <div class="browser" data-render="mush" data-url="sans-structure.html"></div>
+      <p class="status">Tout est mélangé : on ne voit ni le titre, ni les parties.</p>
+    </div>
+    <div>
+      <span class="label after">✅ Avec structure</span>
+      <div class="browser" data-render="intro" data-url="avec-structure.html" data-hl></div>
+      <p class="status">Le titre principal, les sous-titres et les paragraphes sont bien séparés.</p>
+    </div>
+  </div>
+  <div style="margin-top:6px">
+    <span class="label codeL">Le code HTML de la page structurée</span>
+    <div class="codeblock" data-code="intro" data-title="index.html"></div>
+  </div>
+  <div class="note"><b>Dans ce chapitre, tu vas apprendre à :</b> utiliser les titres <span class="i">h1</span> à <span class="i">h6</span>, les paragraphes <span class="i">p</span>, le retour à la ligne <span class="i">br</span> et la ligne de séparation <span class="i">hr</span>, puis à les organiser dans un ordre logique.</div>
+</div>
+</section>
+
+<!-- ================= ÉCRAN 2 ================= -->
+<section class="slide" id="s2" aria-label="Écran 2 : Les titres" hidden>
+<div class="inner">
+  <span class="eyebrow">Écran 2 · Les titres</span>
+  <h2 class="s-title">Les titres HTML : h1 à h6</h2>
+  <p class="lead">HTML propose <b>6 niveaux de titres</b>. <span class="i">h1</span> est le plus important, <span class="i">h6</span> est le moins important.</p>
+
+  <div class="tabs" data-group="s2" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="six">Les 6 niveaux</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="concret">Exemple concret</button>
+  </div>
+
+  <div data-panel-group="s2" data-panel="six" role="tabpanel">
+    <div class="grid-2">
+      <div>
+        <span class="label render">Rendu dans le navigateur</span>
+        <div class="browser" data-render="six" data-url="titres.html"></div>
+      </div>
+      <div>
+        <span class="label codeL">Code HTML</span>
+        <div class="codeblock" data-code="six" data-title="index.html"></div>
+      </div>
+    </div>
+    <h3 class="sub" style="margin-top:18px">Clique sur un niveau pour le repérer</h3>
+    <div class="pills" id="lvlPills"></div>
+    <div class="info" id="lvlInfo">👆 Choisis un niveau : il sera mis en évidence dans le rendu et dans le code.</div>
+    <div class="note"><b>À retenir :</b> <span class="i">h1</span> = titre principal de la page (on en met <b>un seul</b>). <span class="i">h2</span> à <span class="i">h6</span> = titres des sous-sections, de plus en plus détaillées. On choisit un titre pour sa <b>place dans la hiérarchie</b>, pas pour sa taille.</div>
+  </div>
+
+  <div data-panel-group="s2" data-panel="concret" role="tabpanel" hidden>
+    <div class="grid-2">
+      <div>
+        <span class="label render">Rendu dans le navigateur</span>
+        <div class="browser" data-render="concret" data-url="animaux.html" data-hl></div>
+        <div class="legend"><span class="t1">h1 titre principal</span><span class="t2">h2 section</span><span class="t3">h3 sous-section</span><span class="tp">p paragraphe</span></div>
+      </div>
+      <div>
+        <span class="label codeL">Code HTML</span>
+        <div class="codeblock lv" data-code="concret" data-title="animaux.html"></div>
+      </div>
+    </div>
+    <div class="note"><b>Observe :</b> après un <span class="i">h2</span> vient un <span class="i">h3</span>. On ne « saute » pas de niveau (pas de <span class="i">h5</span> juste après un <span class="i">h2</span>).</div>
+  </div>
+</div>
+</section>
+
+<!-- ================= ÉCRAN 3 ================= -->
+<section class="slide" id="s3" aria-label="Écran 3 : Les paragraphes" hidden>
+<div class="inner">
+  <span class="eyebrow">Écran 3 · Les paragraphes</span>
+  <h2 class="s-title">Les paragraphes : la balise p</h2>
+  <p class="lead">La balise <span class="i">&lt;p&gt;</span> (<i>paragraph</i>) contient un bloc de texte : une ou plusieurs phrases qui parlent de la même idée. Chaque paragraphe commence sur une nouvelle ligne.</p>
+
+  <div class="grid-2">
+    <div>
+      <span class="label render">Rendu dans le navigateur</span>
+      <div class="browser" id="pBrowser" data-render="paras" data-url="soleil.html"></div>
+      <div class="btn-row"><button type="button" class="btn sec sm toggle" aria-pressed="false" data-cls="show-blocks" data-page="#pBrowser">Afficher les blocs des paragraphes</button></div>
+    </div>
+    <div>
+      <span class="label codeL">Code HTML</span>
+      <div class="codeblock" data-code="paras" data-title="index.html"></div>
+      <div class="note"><b>Ouvrir</b> avec <span class="i">&lt;p&gt;</span>, <b>fermer</b> avec <span class="i">&lt;/p&gt;</span>. Le texte se place entre les deux.</div>
+    </div>
+  </div>
+
+  <h3 class="sub" style="margin-top:20px">Titre ou paragraphe ?</h3>
+  <div class="card" style="padding:0;overflow:auto">
+    <table class="cmp">
+      <thead><tr><th></th><th>Titre (<span style="font-family:ui-monospace,Consolas,monospace">h1</span> à <span style="font-family:ui-monospace,Consolas,monospace">h6</span>)</th><th>Paragraphe (<span style="font-family:ui-monospace,Consolas,monospace">p</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>Rôle</td><td>Annonce un sujet</td><td>Développe une idée</td></tr>
+        <tr><td>Longueur</td><td>Court : quelques mots</td><td>Une ou plusieurs phrases</td></tr>
+        <tr><td>Apparence</td><td>Plus grand et en gras</td><td>Taille normale</td></tr>
+        <tr><td>Niveaux</td><td>6 niveaux (h1 à h6)</td><td>1 seul type de bloc</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ================= ÉCRAN 4 ================= -->
+<section class="slide" id="s4" aria-label="Écran 4 : br et hr" hidden>
+<div class="inner">
+  <span class="eyebrow">Écran 4 · Les séparateurs</span>
+  <h2 class="s-title">Les séparateurs : br et hr</h2>
+  <p class="lead">Deux balises très simples permettent de séparer le contenu. Compare le résultat <b>avant</b> et <b>après</b>.</p>
+
+  <div class="tabs" data-group="s4" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="br">&lt;br&gt; : retour à la ligne</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="hr">&lt;hr&gt; : séparation</button>
+  </div>
+
+  <div data-panel-group="s4" data-panel="br" role="tabpanel">
+    <p style="margin-top:0"><span class="i">&lt;br&gt;</span> (<i>break</i>) fait un <b>retour à la ligne</b> à l'intérieur d'un même paragraphe. Il est utile pour une adresse ou un petit poème.</p>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label before">Avant : sans &lt;br&gt;</span>
+        <div class="browser" data-render="brBefore" data-url="adresse.html"></div>
+        <div style="margin-top:10px" class="codeblock" data-code="brBefore" data-title="Avant"></div>
+        <p class="status">Le navigateur <b>ignore</b> les retours à la ligne écrits dans le code : tout reste sur une seule ligne.</p>
+      </div>
+      <div class="card">
+        <span class="label after">Après : avec &lt;br&gt;</span>
+        <div class="browser" data-render="brAfter" data-url="adresse.html"></div>
+        <div style="margin-top:10px" class="codeblock" data-code="brAfter" data-title="Après"></div>
+        <p class="status">Chaque <span class="i">&lt;br&gt;</span> envoie la suite du texte à la ligne suivante.</p>
+      </div>
+    </div>
+  </div>
+
+  <div data-panel-group="s4" data-panel="hr" role="tabpanel" hidden>
+    <p style="margin-top:0"><span class="i">&lt;hr&gt;</span> (<i>horizontal rule</i>) trace une <b>ligne horizontale</b>. Elle marque un changement de thème entre deux parties du contenu.</p>
+    <div class="grid-2">
+      <div class="card">
+        <span class="label before">Avant : sans &lt;hr&gt;</span>
+        <div class="browser" data-render="hrBefore" data-url="cours.html"></div>
+        <div style="margin-top:10px" class="codeblock" data-code="hrBefore" data-title="Avant"></div>
+        <p class="status">Les deux parties se suivent sans séparation visible.</p>
+      </div>
+      <div class="card">
+        <span class="label after">Après : avec &lt;hr&gt;</span>
+        <div class="browser" data-render="hrAfter" data-url="cours.html"></div>
+        <div style="margin-top:10px" class="codeblock" data-code="hrAfter" data-title="Après"></div>
+        <p class="status">La ligne sépare clairement le thème « HTML » du thème « CSS ».</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="note"><b>À retenir :</b> <span class="i">&lt;br&gt;</span> et <span class="i">&lt;hr&gt;</span> sont des balises <b>seules</b> : on écrit <span class="i">&lt;br&gt;</span>, jamais <span class="i">&lt;/br&gt;</span>. Utilise <span class="i">br</span> pour passer à la ligne dans un paragraphe, et <span class="i">hr</span> pour séparer deux thèmes.</div>
+</div>
+</section>
+
+<!-- ================= ÉCRAN 5 ================= -->
+<section class="slide" id="s5" aria-label="Écran 5 : Hiérarchie logique" hidden>
+<div class="inner">
+  <span class="eyebrow">Écran 5 · Hiérarchie logique</span>
+  <h2 class="s-title">Organiser un texte : « Le développement Web »</h2>
+  <p class="lead">Un bon texte va du plus <b>général</b> (<span class="i">h1</span>) au plus <b>précis</b> (<span class="i">h3</span>). Chaque paragraphe explique le titre qui le précède.</p>
+
+  <div class="grid-2">
+    <div>
+      <span class="label render">1. Rendu dans le navigateur</span>
+      <div class="browser" id="devBrowser" data-render="dev" data-url="developpement-web.html" data-hl></div>
+      <div class="legend"><span class="t1">h1</span><span class="t2">h2</span><span class="t3">h3</span><span class="tp">p</span></div>
+      <div class="btn-row"><button type="button" class="btn sec sm toggle" aria-pressed="true" data-cls="hl" data-page="#devBrowser" data-code="#devCode">Colorer les niveaux</button></div>
+    </div>
+    <div>
+      <span class="label codeL">2. Code HTML correspondant</span>
+      <div class="codeblock lv" id="devCode" data-code="dev" data-title="developpement-web.html"></div>
+    </div>
+  </div>
+
+  <h3 class="sub" style="margin-top:20px">Le plan de la page</h3>
+  <div class="card">
+    <ul class="hier">
+      <li><span class="tg t1">h1</span><b>Le développement Web</b>
+        <ul>
+          <li><span class="tg t2">h2</span><b>Le Front-end</b> <span class="tg tp">p</span>
+            <ul>
+              <li><span class="tg t3">h3</span>HTML <span class="tg tp">p</span></li>
+              <li><span class="tg t3">h3</span>CSS <span class="tg tp">p</span></li>
+            </ul>
+          </li>
+          <li><span class="tg t2">h2</span><b>Le Back-end</b> <span class="tg tp">p</span></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+  <div class="note"><b>Règle simple :</b> un <span class="i">h3</span> appartient au <span class="i">h2</span> qui est juste au-dessus, et un <span class="i">h2</span> appartient au <span class="i">h1</span>. Ici, HTML et CSS sont deux parties du Front-end.</div>
+</div>
+</section>
+
+<!-- ================= ÉCRAN 6 ================= -->
+<section class="slide" id="s6" aria-label="Écran 6 : Atelier HTML" hidden>
+<div class="inner">
+  <span class="eyebrow">Écran 6 · Atelier HTML</span>
+  <h2 class="s-title">Atelier : écris et vois le résultat</h2>
+  <p class="lead">Modifie le code à gauche. L'aperçu à droite se met à jour tout seul. Tu peux changer les titres (<span class="i">h1</span> à <span class="i">h6</span>), les paragraphes (<span class="i">p</span>), les retours à la ligne (<span class="i">br</span>) et les séparateurs (<span class="i">hr</span>).</p>
+
+  <div class="grid-2">
+    <div>
+      <div class="edwrap">
+        <div class="toolbar" role="group" aria-label="Insérer une balise">
+          <span class="tl">Insérer :</span>
+          <button type="button" data-ins="h1">h1</button><button type="button" data-ins="h2">h2</button><button type="button" data-ins="h3">h3</button><button type="button" data-ins="h4">h4</button><button type="button" data-ins="h5">h5</button><button type="button" data-ins="h6">h6</button><button type="button" data-ins="p">p</button><button type="button" data-ins="br">br</button><button type="button" data-ins="hr">hr</button>
+        </div>
+        <div id="pgEditor"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="pgRun">▶ Exécuter le code</button>
+        <button type="button" class="btn sec" id="pgReset">↺ Réinitialiser</button>
+      </div>
+      <p class="status" id="pgStatus" aria-live="polite"></p>
+    </div>
+    <div>
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span class="url">apercu.html</span></div>
+        <iframe class="preview" id="pgFrame" title="Aperçu du navigateur" sandbox="" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <div class="chips" id="pgChips" aria-label="Balises détectées"></div>
+    </div>
+  </div>
+  <div class="note"><b>Essaie :</b> change un <span class="i">h2</span> en <span class="i">h3</span> · ajoute un deuxième paragraphe · place un <span class="i">&lt;br&gt;</span> au milieu d'une phrase · supprime le <span class="i">&lt;hr&gt;</span> puis remets-le.</div>
+</div>
+</section>
+
+<!-- ================= ÉCRAN 7 ================= -->
+<section class="slide" id="s7" aria-label="Écran 7 : Mini-défi" hidden>
+<div class="inner">
+  <span class="eyebrow">Écran 7 · Mini-défi</span>
+  <h2 class="s-title">Mini-défi : complète le code</h2>
+  <div class="card" style="margin-bottom:16px">
+    <h3 class="ct">🎯 Consigne</h3>
+    <p style="margin:0 0 6px">Organise le contenu « Les fruits et légumes » avec <b>un titre principal</b>, <b>deux sous-titres</b> et <b>un paragraphe sous chaque sous-titre</b>.</p>
+    <p style="margin:0">Remplace chaque <span class="i">???</span> par le nom de la bonne balise : <span class="i">h1</span>, <span class="i">h2</span> ou <span class="i">p</span>. Pense à la balise ouvrante <b>et</b> à la balise fermante !</p>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="edwrap"><div id="chEditor"></div></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="chCheck">✔ Vérifier ma réponse</button>
+        <button type="button" class="btn sec" id="chHint">💡 Indice</button>
+        <button type="button" class="btn sec" id="chSol">👁 Voir la solution</button>
+        <button type="button" class="btn sec" id="chReset">↺ Recommencer</button>
+      </div>
+    </div>
+    <div>
+      <div id="chFeedback" aria-live="polite"><div class="fb">Écris ta réponse puis clique sur <b>« Vérifier ma réponse »</b>.</div></div>
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span class="url">defi.html</span></div>
+        <iframe class="preview" id="chFrame" title="Aperçu de ta réponse" sandbox="" referrerpolicy="no-referrer" style="height:240px"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+
+<nav class="nav" aria-label="Navigation de la présentation">
+  <button type="button" class="btn sec" id="prev">← <span class="lbl">Précédent</span></button>
+  <div class="stepper" id="stepper"></div>
+  <button type="button" class="btn" id="next"><span class="lbl">Suivant</span> →</button>
+</nav>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+
+/* ---------- Contenus HTML des exemples ---------- */
+var SNIP={
+mush:"<div>Mon blog de voyage Destination : Alger Alger est une ville au bord de la mer Méditerranée. Que visiter ? La Casbah, la Grande Poste et le Jardin d'essai sont à voir.</div>",
+intro:"<h1>Mon blog de voyage</h1>\n<h2>Destination : Alger</h2>\n<p>Alger est une ville au bord de la mer Méditerranée.</p>\n<h2>Que visiter ?</h2>\n<p>La Casbah, la Grande Poste et le Jardin d'essai sont à voir.</p>",
+six:"<h1>Titre de niveau 1</h1>\n<h2>Titre de niveau 2</h2>\n<h3>Titre de niveau 3</h3>\n<h4>Titre de niveau 4</h4>\n<h5>Titre de niveau 5</h5>\n<h6>Titre de niveau 6</h6>",
+concret:"<h1>Les animaux domestiques</h1>\n<h2>Le chat</h2>\n<h3>Son alimentation</h3>\n<p>Le chat mange des croquettes ou de la pâtée.</p>\n<h2>Le chien</h2>\n<h3>Son caractère</h3>\n<p>Le chien est un compagnon fidèle et joueur.</p>",
+paras:"<h2>Le soleil</h2>\n<p>Le soleil est une étoile. Il donne la lumière et la chaleur à la Terre.</p>\n<p>Un paragraphe regroupe des phrases qui parlent de la même idée.</p>\n<p>Chaque nouveau paragraphe commence sur une nouvelle ligne.</p>",
+brBefore:"<p>Lycée Les Oliviers\n12 rue des Lilas\nAlger</p>",
+brAfter:"<p>Lycée Les Oliviers<br>\n12 rue des Lilas<br>\nAlger</p>",
+hrBefore:"<h2>Le HTML</h2>\n<p>Le HTML structure le contenu.</p>\n<h2>Le CSS</h2>\n<p>Le CSS met en forme la page.</p>",
+hrAfter:"<h2>Le HTML</h2>\n<p>Le HTML structure le contenu.</p>\n<hr>\n<h2>Le CSS</h2>\n<p>Le CSS met en forme la page.</p>",
+dev:"<h1>Le développement Web</h1>\n\n  <h2>Le Front-end</h2>\n  <p>Le Front-end est la partie visible d'un site : ce que l'utilisateur voit et utilise.</p>\n\n    <h3>HTML</h3>\n    <p>Le HTML structure le contenu de la page.</p>\n\n    <h3>CSS</h3>\n    <p>Le CSS met en forme la page : couleurs, tailles et espaces.</p>\n\n  <h2>Le Back-end</h2>\n  <p>Le Back-end est la partie cachée d'un site : il fonctionne sur un serveur.</p>",
+play:"<h1>Ma première page Web</h1>\n<h2>Introduction</h2>\n<p>Le HTML permet de structurer le contenu d'une page Web.</p>\n<h2>Les technologies Web</h2>\n<p>HTML structure le contenu.<br>CSS met en forme la page.</p>\n<hr>\n<p>Fin de la présentation.</p>"
+};
+
+/* ---------- Coloration syntaxique ---------- */
+function highlight(src){
+  var re=/<!--[\s\S]*?(?:-->|$)|<\/?[a-zA-Z][^<>]*>?/g, out='', last=0, m, t, p, attrs;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    t=m[0];
+    if(t.indexOf('<!--')===0){ out+='<span class="tk-c">'+esc(t)+'</span>'; }
+    else{
+      p=/^(<\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*?)(>?)$/.exec(t);
+      if(p){
+        attrs=esc(p[3]).replace(/([a-zA-Z:-]+)(=)("[^"]*"?)/g,'<span class="tk-a">$1</span><span class="tk-p">$2</span><span class="tk-v">$3</span>');
+        out+='<span class="tk-p">'+esc(p[1])+'</span><span class="tk-t">'+p[2]+'</span>'+attrs+'<span class="tk-p">'+esc(p[4])+'</span>';
+      } else out+=esc(t);
+    }
+    last=m.index+t.length;
+  }
+  return out+esc(src.slice(last));
+}
+function highlightLines(src){
+  return src.split('\n').map(function(line){
+    var m=/^\s*<(h[1-6]|p|hr|br)\b/i.exec(line);
+    return '<span class="line'+(m?' l-'+m[1].toLowerCase():'')+'">'+highlight(line)+'</span>';
+  }).join('');
+}
+
+/* ---------- Construction des rendus et des blocs de code ---------- */
+$$('.browser[data-render]').forEach(function(b){
+  b.innerHTML='<div class="bar"><i></i><i></i><i></i><span class="url">'+(b.getAttribute('data-url')||'page.html')+'</span></div><div class="page'+(b.hasAttribute('data-hl')?' hl':'')+'"></div>';
+  $('.page',b).innerHTML=SNIP[b.getAttribute('data-render')];
+});
+function copyText(text,btn){
+  var done=function(){var o=btn.textContent;btn.textContent='Copié ✓';setTimeout(function(){btn.textContent=o},1400)};
+  var fallback=function(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(ta)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback)}else fallback();
+}
+$$('.codeblock[data-code]').forEach(function(h){
+  var code=SNIP[h.getAttribute('data-code')];
+  h.innerHTML='<div class="cb-head"><span>'+(h.getAttribute('data-title')||'HTML')+'</span><button type="button" class="cb-copy">Copier</button></div><pre class="code" tabindex="0"></pre>';
+  $('pre',h).innerHTML=highlightLines(code);
+  $('.cb-copy',h).addEventListener('click',function(){copyText(code,this)});
+});
+
+/* ---------- Boutons à bascule (blocs, couleurs) ---------- */
+$$('.toggle[data-page]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var on=btn.getAttribute('aria-pressed')!=='true';
+    btn.setAttribute('aria-pressed',on);
+    $('.page',$(btn.getAttribute('data-page'))).classList.toggle(btn.getAttribute('data-cls'),on);
+    var c=btn.getAttribute('data-code'); if(c) $(c).classList.toggle('lv',on);
+  });
+});
+
+/* ---------- Onglets ---------- */
+$$('.tabs').forEach(function(tabs){
+  var btns=$$('[role=tab]',tabs), g=tabs.getAttribute('data-group');
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      btns.forEach(function(x){x.setAttribute('aria-selected',x===b)});
+      $$('[data-panel-group="'+g+'"]').forEach(function(p){p.hidden=p.getAttribute('data-panel')!==b.getAttribute('data-tab')});
+    });
+  });
+});
+
+/* ---------- Écran 2 : repérer un niveau ---------- */
+(function(){
+  var scope=$('#s2 [data-panel="six"]'), pills=$('#lvlPills'), info=$('#lvlInfo');
+  var TXT={
+    h1:'<b>h1</b> : le titre principal de la page. On en met un seul.',
+    h2:'<b>h2</b> : un titre de grande section de la page.',
+    h3:'<b>h3</b> : une sous-section d\'un h2.',
+    h4:'<b>h4</b> : une sous-section d\'un h3.',
+    h5:'<b>h5</b> : un niveau très détaillé, rarement utilisé.',
+    h6:'<b>h6</b> : le niveau le moins important, rarement utilisé.'
+  };
+  var cur=null;
+  ['h1','h2','h3','h4','h5','h6'].forEach(function(t){
+    var b=document.createElement('button'); b.type='button'; b.textContent=t; b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){
+      $$('.is-focus',scope).forEach(function(e){e.classList.remove('is-focus')});
+      $$('button',pills).forEach(function(x){x.setAttribute('aria-pressed','false')});
+      if(cur===t){cur=null;info.innerHTML='👆 Choisis un niveau : il sera mis en évidence dans le rendu et dans le code.';return}
+      cur=t; b.setAttribute('aria-pressed','true');
+      $$('.page '+t,scope).forEach(function(e){e.classList.add('is-focus')});
+      $$('.line.l-'+t,scope).forEach(function(e){e.classList.add('is-focus')});
+      info.innerHTML=TXT[t];
+    });
+    pills.appendChild(b);
+  });
+})();
+
+/* ---------- Aperçu sécurisé (iframe srcdoc + sandbox) ---------- */
+function buildDoc(code){
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'+
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'+
+    '<style>body{font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b1b1b;background:#fff;margin:0;padding:14px 18px;overflow-wrap:anywhere}hr{border:0;border-top:2px solid #94a3b8;margin:1em 0}</style>'+
+    '</head><body>'+code+'</body></html>';
+}
+function renderFrame(frame,code){frame.srcdoc=buildDoc(code)}
+
+/* ---------- Éditeur avec coloration ---------- */
+function makeEditor(host,value,label,onInput){
+  host.className='editor';
+  host.innerHTML='<pre class="ed-hl" aria-hidden="true"></pre><textarea class="ed-ta" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off"></textarea>';
+  var pre=$('.ed-hl',host), ta=$('.ed-ta',host);
+  ta.setAttribute('aria-label',label); ta.value=value;
+  function sync(){pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft}
+  function paint(){pre.innerHTML=highlight(ta.value)+'\n\u200b';sync()}
+  ta.addEventListener('input',function(){paint();if(onInput)onInput()});
+  ta.addEventListener('scroll',sync);
+  paint();
+  return {ta:ta,paint:paint,get:function(){return ta.value},set:function(v){ta.value=v;paint()}};
+}
+
+/* ---------- Écran 6 : atelier ---------- */
+(function(){
+  var frame=$('#pgFrame'), chips=$('#pgChips'), status=$('#pgStatus'), timer=null;
+  var ed=makeEditor($('#pgEditor'),SNIP.play,'Éditeur de code HTML',function(){clearTimeout(timer);timer=setTimeout(run,220)});
+  function counts(code){
+    var d=new DOMParser().parseFromString(code,'text/html'), html='';
+    ['h1','h2','h3','h4','h5','h6','p','br','hr'].forEach(function(t){
+      var n=d.body.querySelectorAll(t).length; if(n) html+='<span class="chip">'+t+' × '+n+'</span>';
+    });
+    chips.innerHTML=html||'<span class="chip">Aucune balise reconnue</span>';
+  }
+  function run(manual){
+    renderFrame(frame,ed.get()); counts(ed.get());
+    status.textContent=manual===true?'✓ Code exécuté à '+new Date().toLocaleTimeString('fr-FR'):'Aperçu mis à jour automatiquement.';
+  }
+  $('#pgRun').addEventListener('click',function(){run(true)});
+  $('#pgReset').addEventListener('click',function(){ed.set(SNIP.play);run();status.textContent='Code initial rétabli.'});
+  $$('[data-ins]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var tag=b.getAttribute('data-ins'), ta=ed.ta, s=ta.selectionStart, e=ta.selectionEnd, sel=ta.value.slice(s,e), text, caret;
+      if(tag==='br'||tag==='hr'){text='<'+tag+'>';caret=s+text.length}
+      else{text='<'+tag+'>'+sel+'</'+tag+'>';caret=sel?s+text.length:s+tag.length+2}
+      ta.focus(); ta.setRangeText(text,s,e,'end'); ta.setSelectionRange(caret,caret);
+      ed.paint(); run();
+    });
+  });
+  run();
+})();
+
+/* ---------- Écran 7 : mini-défi ---------- */
+(function(){
+  var START='<???>Les fruits et légumes</???>\n<???>Les fruits</???>\n<???>Les pommes, les bananes et les oranges sont des fruits.</???>\n<???>Les légumes</???>\n<???>Les carottes et les tomates sont des légumes.</???>';
+  var SOL='<h1>Les fruits et légumes</h1>\n<h2>Les fruits</h2>\n<p>Les pommes, les bananes et les oranges sont des fruits.</p>\n<h2>Les légumes</h2>\n<p>Les carottes et les tomates sont des légumes.</p>';
+  var ITEMS=[
+    {t:'Les fruits et légumes',tag:'h1'},
+    {t:'Les fruits',tag:'h2'},
+    {t:'Les pommes, les bananes et les oranges sont des fruits.',tag:'p'},
+    {t:'Les légumes',tag:'h2'},
+    {t:'Les carottes et les tomates sont des légumes.',tag:'p'}
+  ];
+  var ALLOWED=['h1','h2','h3','h4','h5','h6','p','br','hr'], VOID=['br','hr'];
+  var fb=$('#chFeedback'), frame=$('#chFrame'), timer=null;
+  var ed=makeEditor($('#chEditor'),START,'Zone pour compléter le code HTML',function(){clearTimeout(timer);timer=setTimeout(function(){renderFrame(frame,ed.get())},250)});
+  renderFrame(frame,ed.get());
+  var norm=function(s){return s.replace(/\s+/g,' ').trim().toLowerCase()};
+  var tg=function(t){return '<span class="i">&lt;'+esc(t)+'&gt;</span>'};
+
+  function blocking(msg){return {blocking:msg}}
+  function analyse(src){
+    var code=src.replace(/<!--[\s\S]*?-->/g,'');
+    var q=(code.match(/\?\?\?/g)||[]).length;
+    if(q) return blocking('Il reste encore <b>'+q+'</b> « ??? » à remplacer. Chaque balise ouvrante (<span class="i">&lt;…&gt;</span>) et chaque balise fermante (<span class="i">&lt;/…&gt;</span>) doit porter le nom de la balise.');
+    var re=/<(\/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*>/g, m, stack=[], name, close, top;
+    while((m=re.exec(code))){
+      close=m[1]==='/'; name=m[2].toLowerCase();
+      if(ALLOWED.indexOf(name)<0) return blocking('La balise '+tg(name)+' n\'existe pas ici. Dans cet exercice, utilise les titres <span class="i">h1</span> à <span class="i">h6</span> et le paragraphe <span class="i">p</span>.');
+      if(VOID.indexOf(name)>=0) continue;
+      if(!close) stack.push(name);
+      else{
+        if(!stack.length) return blocking('La balise fermante '+tg('/'+name)+' n\'a pas de balise ouvrante. Chaque '+tg('/'+name)+' doit suivre un '+tg(name)+'.');
+        top=stack.pop();
+        if(top!==name) return blocking('La balise fermante '+tg('/'+name)+' ne correspond pas à la balise ouvrante '+tg(top)+'. Elles doivent porter le même nom : '+tg(top)+'…'+tg('/'+top)+'.');
+      }
+    }
+    if(stack.length) return blocking('La balise '+tg(stack[stack.length-1])+' n\'est pas fermée. N\'oublie pas d\'écrire '+tg('/'+stack[stack.length-1])+' à la fin du texte.');
+    var doc=new DOMParser().parseFromString('<!DOCTYPE html><body>'+code,'text/html');
+    var kids=Array.prototype.slice.call(doc.body.children);
+    var stray=Array.prototype.slice.call(doc.body.childNodes).some(function(n){return n.nodeType===3&&n.textContent.trim()});
+    var used={}, results=ITEMS.map(function(it){
+      var idx=-1;
+      for(var i=0;i<kids.length;i++){ if(!used[i]&&norm(kids[i].textContent)===norm(it.t)){idx=i;break} }
+      if(idx<0) return {it:it,missing:true};
+      used[idx]=true;
+      var tag=kids[idx].tagName.toLowerCase();
+      return {it:it,idx:idx,tag:tag,ok:tag===it.tag};
+    });
+    var last=-1, ordered=true;
+    results.forEach(function(r){ if(r.idx!==undefined){ if(r.idx<last) ordered=false; last=r.idx } });
+    var extra=stray||kids.length!==ITEMS.length;
+    var allOk=results.every(function(r){return r.ok})&&ordered&&!extra;
+    return {results:results,ordered:ordered,extra:extra,allOk:allOk};
+  }
+  function why(r){
+    var it=r.it, short=esc(it.t.length>34?it.t.slice(0,32)+'…':it.t);
+    if(r.missing) return '<b>« '+short+' »</b> : le texte est introuvable. Garde le texte tel quel entre les balises.';
+    if(r.ok) return '<b>« '+short+' »</b> : '+tg(it.tag)+' ✔ '+({h1:'c\'est bien le titre principal.',h2:'c\'est bien un sous-titre de section.',p:'c\'est bien un paragraphe.'})[it.tag];
+    var got=tg(r.tag);
+    if(it.tag==='h1') return '<b>« '+short+' »</b> : c\'est le <b>titre principal</b> de la page, donc '+tg('h1')+' (tu as mis '+got+'). Le titre principal est le plus important.';
+    if(it.tag==='h2'){
+      var extra=/^h[3-6]$/.test(r.tag)?' On ne saute pas de niveau : juste sous le '+tg('h1')+', on utilise '+tg('h2')+'.':'';
+      return '<b>« '+short+' »</b> : c\'est un <b>sous-titre</b>, donc '+tg('h2')+' (tu as mis '+got+').'+extra;
+    }
+    return '<b>« '+short+' »</b> : c\'est une <b>phrase qui développe une idée</b>, donc un paragraphe '+tg('p')+' (tu as mis '+got+').';
+  }
+  function show(res){
+    var html;
+    if(res.blocking){
+      html='<div class="fb ko"><h3>❌ Il y a un souci dans le code</h3><p style="margin:0">'+res.blocking+'</p></div>';
+    }else if(res.allOk){
+      html='<div class="fb ok"><h3>✅ Bravo, la réponse est correcte !</h3><p style="margin:0 0 6px">Ta page est bien structurée : un '+tg('h1')+' pour le titre principal, deux '+tg('h2')+' pour les sous-titres, et un '+tg('p')+' sous chaque sous-titre.</p><ul class="checks">'+res.results.map(function(r){return '<li class="y">'+why(r)+'</li>'}).join('')+'</ul></div>';
+    }else{
+      var items=res.results.map(function(r){return '<li class="'+(r.ok?'y':'n')+'">'+why(r)+'</li>'}).join('');
+      var more='';
+      if(res.results.every(function(r){return r.ok})){
+        if(!res.ordered) more+='<p style="margin:8px 0 0">L\'<b>ordre</b> n\'est pas bon : le titre vient d\'abord, puis chaque sous-titre est suivi de son paragraphe.</p>';
+        if(res.extra) more+='<p style="margin:8px 0 0">Il y a du texte ou des éléments en trop. Chaque texte doit être placé dans sa balise, sans rien ajouter autour.</p>';
+      }
+      html='<div class="fb ko"><h3>❌ Pas encore, corrige les lignes marquées ✗</h3><ul class="checks">'+items+'</ul>'+more+'<p style="margin:10px 0 0"><b>Rappel :</b> '+tg('h1')+' = titre principal (un seul) · '+tg('h2')+' = sous-titre · '+tg('p')+' = paragraphe.</p></div>';
+    }
+    fb.innerHTML=html;
+  }
+  $('#chCheck').addEventListener('click',function(){renderFrame(frame,ed.get());show(analyse(ed.get()))});
+  $('#chHint').addEventListener('click',function(){
+    fb.innerHTML='<div class="fb"><h3>💡 Indice</h3><p style="margin:0">Le texte qui décrit <b>toute la page</b> (« Les fruits et légumes ») est le titre principal. « Les fruits » et « Les légumes » sont deux <b>parties</b> de la page. Les phrases sont des <b>paragraphes</b>. Écris le même nom de balise au début (<span class="i">&lt;h1&gt;</span>) et à la fin (<span class="i">&lt;/h1&gt;</span>).</p></div>';
+  });
+  $('#chSol').addEventListener('click',function(){
+    ed.set(SOL); renderFrame(frame,SOL);
+    fb.innerHTML='<div class="fb"><h3>👁 Solution affichée</h3><p style="margin:0">Compare avec ta réponse : un <span class="i">h1</span>, deux <span class="i">h2</span> et un <span class="i">p</span> sous chaque sous-titre. Clique sur « Recommencer » pour réessayer.</p></div>';
+  });
+  $('#chReset').addEventListener('click',function(){
+    ed.set(START); renderFrame(frame,START);
+    fb.innerHTML='<div class="fb">Écris ta réponse puis clique sur <b>« Vérifier ma réponse »</b>.</div>';
+  });
+})();
+
+/* ---------- Navigation ---------- */
+(function(){
+  var slides=$$('main .slide'), cur=0, visited={0:true};
+  var titles=['Introduction','Les titres h1 à h6','Les paragraphes','Les séparateurs br et hr','Hiérarchie logique','Atelier HTML','Mini-défi'];
+  var stepper=$('#stepper'), prev=$('#prev'), next=$('#next'), bar=$('#bar'), pct=$('#pct');
+  var dots=slides.map(function(_,i){
+    var b=document.createElement('button'); b.type='button'; b.textContent=i+1;
+    b.setAttribute('aria-label','Écran '+(i+1)+' : '+titles[i]); b.title=titles[i];
+    b.addEventListener('click',function(){go(i)}); stepper.appendChild(b); return b;
+  });
+  function go(n){
+    cur=Math.max(0,Math.min(slides.length-1,n)); visited[cur]=true;
+    slides.forEach(function(s,i){s.hidden=i!==cur});
+    var p=Math.round((cur+1)/slides.length*100);
+    $('#slideLabel').textContent='Écran '+(cur+1)+' / '+slides.length+' – '+titles[cur];
+    pct.textContent=p+' %'; bar.style.width=p+'%';
+    $('.progress').setAttribute('aria-valuenow',p);
+    dots.forEach(function(d,i){
+      if(i===cur) d.setAttribute('aria-current','step'); else d.removeAttribute('aria-current');
+      d.classList.toggle('done',!!visited[i]&&i!==cur);
+    });
+    prev.disabled=cur===0; next.disabled=cur===slides.length-1;
+    slides[cur].scrollTop=0;
+  }
+  prev.addEventListener('click',function(){go(cur-1)});
+  next.addEventListener('click',function(){go(cur+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.target.closest&&e.target.closest('textarea,input,select')) return;
+    if(e.altKey||e.ctrlKey||e.metaKey) return;
+    if(e.key==='ArrowRight') go(cur+1); else if(e.key==='ArrowLeft') go(cur-1);
+  });
+  go(0);
+})();
+
+/* ---------- Mode clair / sombre ---------- */
+(function(){
+  var btn=$('#themeBtn'), root=document.documentElement;
+  function apply(t){
+    root.setAttribute('data-theme',t);
+    btn.setAttribute('aria-pressed',t==='dark');
+    btn.textContent=t==='dark'?'☀️ Mode clair':'🌙 Mode sombre';
+  }
+  var saved=null; try{saved=localStorage.getItem('h5-theme')}catch(e){}
+  apply(saved==='dark'?'dark':'light');
+  btn.addEventListener('click',function(){
+    var t=root.getAttribute('data-theme')==='dark'?'light':'dark'; apply(t);
+    try{localStorage.setItem('h5-theme',t)}catch(e){}
+  });
+})();
+})();
+</script>
+</body>
+</html>
