@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisation du contenu : div, span et HTML sémantique</title>
+<style>
+/* =====================================================================
+   ORGANISATION DU CONTENU : div, span et HTML sémantique
+   Fichier autonome : aucun script ni style externe.
+   Tout est préfixé par .oc-app pour éviter les conflits (intégration Moodle).
+   ===================================================================== */
+
+/* ---------- Thèmes (variables CSS) ---------- */
+.oc-app{
+  --bg:#f3f5fb; --surface:#ffffff; --surface-2:#eef1f9; --text:#1b2234; --muted:#58637a;
+  --border:#d9dfed; --accent:#4f46e5; --accent-2:#7c3aed; --accent-soft:#e3e7ff;
+  --ok:#15803d; --ok-bg:#dcfce7; --ko:#b91c1c; --ko-bg:#fee2e2; --warn-bg:#fef3c7; --warn:#92400e;
+  --shadow:0 8px 24px rgba(30,41,80,.10);
+  --z-header:#93c5fd; --z-nav:#86efac; --z-main:#fde68a; --z-footer:#c4b5fd; --z-text:#1b2234;
+  --code-bg:#0f172a; --code-text:#e2e8f0; --tk-br:#94a3b8; --tk-name:#f472b6; --tk-attr:#fbbf24; --tk-str:#86efac;
+  --hl-open:rgba(52,211,153,.30); --hl-text:rgba(250,204,21,.28); --hl-close:rgba(248,113,113,.32);
+}
+.oc-app[data-theme="dark"]{
+  --bg:#0b1020; --surface:#151c33; --surface-2:#1d2646; --text:#e8ecf8; --muted:#9aa6c4;
+  --border:#2a3560; --accent:#818cf8; --accent-2:#a78bfa; --accent-soft:#272f63;
+  --ok:#4ade80; --ok-bg:#12341f; --ko:#fca5a5; --ko-bg:#401a1a; --warn-bg:#3b2f10; --warn:#fcd34d;
+  --shadow:0 8px 24px rgba(0,0,0,.45);
+  --z-header:#3b6fb8; --z-nav:#2f9b64; --z-main:#b9921f; --z-footer:#7b61c9; --z-text:#ffffff;
+  --code-bg:#070b18;
+}
+
+/* ---------- Base ---------- */
+.oc-app, .oc-app *{box-sizing:border-box}
+.oc-app{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.55; font-size:16px;
+  max-width:1180px; margin:0 auto; padding:18px 18px 28px; border-radius:16px;
+  transition:background .3s, color .3s;
+}
+.oc-app h1,.oc-app h2,.oc-app h3,.oc-app p,.oc-app ul,.oc-app ol{margin:0}
+.oc-app code{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+  background:var(--surface-2); padding:1px 6px; border-radius:6px; font-size:.92em}
+.oc-app button{font:inherit; cursor:pointer}
+.oc-app :focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+/* ---------- En-tête de l'application ---------- */
+.oc-top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px}
+.oc-kicker{display:inline-block; font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--accent); background:var(--accent-soft); padding:2px 10px; border-radius:999px}
+.oc-top h1{font-size:clamp(1.15rem,2.6vw,1.6rem); margin-top:4px}
+
+.btn{display:inline-flex; align-items:center; gap:8px; border:2px solid transparent; border-radius:12px;
+  padding:9px 16px; font-weight:600; background:var(--accent); color:#fff; transition:transform .15s, box-shadow .15s, background .2s, opacity .2s}
+.btn:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 6px 16px rgba(79,70,229,.35)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn.ghost{background:var(--surface); color:var(--text); border-color:var(--border)}
+.btn.ghost:hover:not(:disabled){box-shadow:var(--shadow)}
+.btn.small{padding:6px 12px; font-size:.9rem; border-radius:10px}
+
+/* ---------- Progression ---------- */
+.oc-progress{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:14px}
+.bar{height:8px; background:var(--surface-2); border-radius:99px; overflow:hidden}
+.fill{height:100%; width:20%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:99px; transition:width .45s ease}
+.dots{list-style:none; padding:0; display:flex; gap:6px; margin-top:10px; flex-wrap:wrap}
+.dots li{flex:1 1 120px}
+.dot{width:100%; display:flex; align-items:center; gap:8px; text-align:left; background:transparent; color:var(--muted);
+  border:1px solid transparent; border-radius:10px; padding:6px 8px; font-size:.86rem; transition:background .2s, color .2s}
+.dot:hover{background:var(--surface-2)}
+.dot .n{flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:.8rem;
+  background:var(--surface-2); color:var(--muted); transition:all .25s}
+.dot.is-done .n{background:var(--ok-bg); color:var(--ok)}
+.dot.is-active{color:var(--text); background:var(--accent-soft); font-weight:600}
+.dot.is-active .n{background:var(--accent); color:#fff}
+
+/* ---------- Scène et diapositives ---------- */
+.oc-stage{display:block}
+.slide{display:none}
+.slide.active{display:block; animation:slideIn .45s ease both}
+@keyframes slideIn{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+.slide > h2{font-size:clamp(1.25rem,2.8vw,1.75rem); margin-bottom:6px}
+.lead{color:var(--muted); margin-bottom:16px; max-width:75ch}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+@media (max-width:860px){ .grid2,.grid3{grid-template-columns:1fr} }
+
+.card{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--shadow);
+  transition:transform .2s, border-color .2s}
+.card:hover{transform:translateY(-2px); border-color:var(--accent)}
+.card-head{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.card-head h3{font-size:1.25rem; font-family:ui-monospace,Consolas,monospace}
+.pill{font-size:.75rem; font-weight:700; padding:3px 10px; border-radius:999px; color:#fff}
+.pill-block{background:#2563eb} .pill-inline{background:#db2777}
+.props{list-style:none; padding:0; display:grid; gap:6px; margin-bottom:12px}
+.props li{padding-left:2px}
+
+/* ---------- Code coloré ---------- */
+.code{margin:0; background:var(--code-bg); color:var(--code-text); border-radius:12px; padding:14px 16px; overflow:auto;
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace; font-size:.9rem; line-height:1.6; white-space:pre; tab-size:2}
+.tk-br{color:var(--tk-br)} .tk-name{color:var(--tk-name); font-weight:700} .tk-attr{color:var(--tk-attr)} .tk-str{color:var(--tk-str)}
+.tk-open,.tk-close,.tk-text{border-radius:4px; transition:opacity .25s, background .25s}
+/* Mise en évidence : balise ouvrante / contenu / balise fermante */
+.code[data-focus]:not([data-focus="all"]) .tk-open,
+.code[data-focus]:not([data-focus="all"]) .tk-close,
+.code[data-focus]:not([data-focus="all"]) .tk-text{opacity:.28}
+.code[data-focus="open"] .tk-open{opacity:1; background:var(--hl-open)}
+.code[data-focus="text"] .tk-text{opacity:1; background:var(--hl-text)}
+.code[data-focus="close"] .tk-close{opacity:1; background:var(--hl-close)}
+
+.focus-bar{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px}
+.chip{border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:4px 10px; border-radius:999px; font-size:.82rem;
+  transition:all .2s}
+.chip:hover{border-color:var(--accent)}
+.chip.is-on{background:var(--accent); color:#fff; border-color:var(--accent)}
+.chip[data-focus="open"]::before,.chip[data-focus="text"]::before,.chip[data-focus="close"]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.chip[data-focus="open"]::before{background:#34d399} .chip[data-focus="text"]::before{background:#facc15} .chip[data-focus="close"]::before{background:#f87171}
+
+.mini-label{font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:12px 0 6px}
+.preview{background:#fff; color:#1b2234; border:1px solid var(--border); border-radius:12px; padding:14px; min-height:70px}
+.prev-div > div{outline:2px dashed #2563eb; outline-offset:2px; padding:8px 12px; border-radius:6px; background:rgba(37,99,235,.06)}
+.prev-div h2{font-size:1.2rem; margin:0 0 4px; color:#1b2234} .prev-div p{margin:0; color:#1b2234}
+.prev-span p{margin:0}
+.important{background:#fde047; color:#1b2234; font-weight:700; padding:0 5px; border-radius:4px; outline:2px dashed #db2777; outline-offset:1px}
+
+/* ---------- Faux navigateur ---------- */
+.browser{border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--surface); box-shadow:var(--shadow)}
+.browser-bar{display:flex; align-items:center; gap:6px; background:var(--surface-2); padding:8px 10px; border-bottom:1px solid var(--border)}
+.browser-bar i{width:10px; height:10px; border-radius:50%; background:#f87171} .browser-bar i:nth-child(2){background:#fbbf24} .browser-bar i:nth-child(3){background:#34d399}
+.browser-bar .url{margin-left:8px; flex:1; background:var(--surface); border:1px solid var(--border); border-radius:99px; padding:2px 12px; font-size:.8rem; color:var(--muted);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.browser-body{background:#fff; color:#1b2234; padding:16px; min-height:130px}
+.placeholder{color:#6b7280; font-style:italic; text-align:center; padding:28px 8px}
+
+/* ---------- Étape 2 : démonstrations ---------- */
+.demo{background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow)}
+.demo-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+.demo-head h3{font-size:1.1rem}
+.demo-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start}
+@media (max-width:760px){ .demo-grid{grid-template-columns:1fr} }
+.col-label{font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px}
+.expl{margin-top:12px; padding:10px 14px; border-left:4px solid var(--accent); background:var(--surface-2); border-radius:0 10px 10px 0}
+.measure{display:block; margin-top:6px; font-weight:600; color:var(--accent)}
+.measure[hidden]{display:none}
+/* Rendu des exemples (même HTML que dans le code affiché) */
+.browser-body .bloc{background:#dbeafe; border:2px solid #2563eb; color:#1e3a8a; padding:10px 14px; margin-bottom:8px; border-radius:8px; font-weight:600}
+.browser-body .element{background:#fce7f3; border:2px solid #db2777; color:#831843; padding:6px 12px; border-radius:8px; font-weight:600}
+.browser-body.run > *{animation:pop .5s ease both}
+.browser-body.run > *:nth-child(2){animation-delay:.15s}
+@keyframes pop{from{opacity:0; transform:scale(.9) translateY(8px)} to{opacity:1; transform:none}}
+
+/* ---------- Étape 3 : schémas de pages ---------- */
+.toolbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px}
+.schema{display:grid; gap:6px; grid-template-columns:34% 1fr; grid-template-areas:"h h" "n m" "f f"; padding:10px; background:var(--surface-2); border-radius:12px; border:1px solid var(--border); margin-top:12px}
+.zone{border-radius:8px; padding:8px 10px; color:var(--z-text); font-weight:600; display:flex; flex-direction:column; justify-content:center; min-height:48px;
+  transition:background .4s, color .4s, opacity .4s; border:2px solid rgba(0,0,0,.08)}
+.zone .zt{font-family:ui-monospace,Consolas,monospace; font-size:.8rem; opacity:.9}
+.zone .zn{font-size:.95rem}
+.zone .zm{display:none; font-size:.78rem; font-weight:500}
+.z-header{grid-area:h; background:var(--z-header)} .z-nav{grid-area:n; background:var(--z-nav); min-height:90px}
+.z-main{grid-area:m; background:var(--z-main); min-height:90px} .z-footer{grid-area:f; background:var(--z-footer)}
+/* Vue "robot" : les zones génériques deviennent grises, les zones sémantiques gardent leur sens */
+.robot .schema[data-kind="generic"] .zone{background:repeating-linear-gradient(45deg,#9ca3af,#9ca3af 8px,#a8afbb 8px,#a8afbb 16px); color:#111827}
+.robot .zone .zm{display:block}
+.robot .schema[data-kind="semantic"] .zone .zm{color:inherit}
+.verdict-box{margin-top:12px; padding:10px 14px; border-radius:10px; background:var(--surface-2); border:1px dashed var(--border); font-size:.93rem}
+.callout{margin-top:16px; padding:14px 16px; border-radius:12px; background:var(--accent-soft); border-left:5px solid var(--accent)}
+.callout.warn{background:var(--warn-bg); border-left-color:#f59e0b; color:var(--text)}
+
+/* ---------- Étape 4 : avantages ---------- */
+.adv h3{font-size:1.05rem; margin:6px 0}
+.adv-ico{font-size:2rem; line-height:1}
+.bubble{border-radius:14px; padding:8px 12px; font-size:.88rem; margin-top:8px; border:1px solid var(--border); background:var(--surface-2)}
+.bubble.good{background:var(--ok-bg); border-color:var(--ok)}
+.bubble.bad{background:var(--ko-bg); border-color:var(--ko)}
+.mini-page{display:grid; grid-template-columns:30% 1fr; grid-template-areas:"h h" "n m" "f f"; gap:4px; margin:10px 0}
+.mz{border-radius:6px; padding:4px 8px; font-size:.78rem; font-family:ui-monospace,Consolas,monospace; color:var(--z-text); background:var(--surface-2); border:2px solid transparent; transition:all .3s}
+.mz[data-z="header"]{grid-area:h} .mz[data-z="nav"]{grid-area:n; min-height:44px} .mz[data-z="main"]{grid-area:m; min-height:44px} .mz[data-z="footer"]{grid-area:f}
+.mz.on{border-color:var(--accent); transform:scale(1.03); box-shadow:0 0 0 4px var(--accent-soft)}
+.mz[data-z="header"].on{background:var(--z-header)} .mz[data-z="nav"].on{background:var(--z-nav)} .mz[data-z="main"].on{background:var(--z-main)} .mz[data-z="footer"].on{background:var(--z-footer)}
+.jump{display:flex; gap:6px; flex-wrap:wrap}
+.say{margin-top:8px; font-size:.86rem; color:var(--muted); min-height:2.6em}
+.code.tiny{font-size:.78rem; padding:10px 12px; margin-top:8px}
+
+/* ---------- Étape 5 : activité ---------- */
+.quiz-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:14px}
+.score{font-size:1.2rem; font-weight:800}
+.score small{font-weight:500; color:var(--muted); font-size:.85rem; margin-left:8px}
+.q{background:var(--surface); border:2px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; transition:border-color .3s, background .3s}
+.q.is-ok{border-color:var(--ok)} .q.is-ko{border-color:var(--ko)}
+.q h3{font-size:1.02rem; margin-bottom:4px}
+.q .sit{margin-bottom:12px}
+.opts{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px}
+@media (max-width:640px){ .opts{grid-template-columns:repeat(2,1fr)} }
+.opt{background:var(--surface-2); color:var(--text); border:2px solid var(--border); border-radius:12px; padding:10px 8px; font-family:ui-monospace,Consolas,monospace; font-weight:700; transition:all .2s}
+.opt:hover{border-color:var(--accent); transform:translateY(-1px)}
+.opt[aria-checked="true"]{background:var(--accent-soft); border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.q.is-ok .opt[aria-checked="true"]{background:var(--ok-bg); border-color:var(--ok)}
+.q.is-ko .opt[aria-checked="true"]{background:var(--ko-bg); border-color:var(--ko)}
+.q-actions{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.fb{margin-top:12px; padding:10px 14px; border-radius:10px; animation:slideIn .3s ease both}
+.fb[hidden]{display:none}
+.fb.ok{background:var(--ok-bg); color:var(--text); border-left:5px solid var(--ok)}
+.fb.ko{background:var(--ko-bg); color:var(--text); border-left:5px solid var(--ko)}
+.final{padding:16px; border-radius:14px; background:var(--accent-soft); border:2px solid var(--accent); animation:slideIn .4s ease both}
+.final[hidden]{display:none}
+
+/* ---------- Navigation bas de page ---------- */
+.oc-nav{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:18px}
+.oc-nav .count{color:var(--muted); font-size:.9rem}
+
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  .oc-app *{animation:none !important; transition:none !important}
+}
+</style>
+</head>
+<body style="margin:0">
+
+<div class="oc-app" id="app" data-theme="light">
+
+  <!-- ===== En-tête de l'application ===== -->
+  <header class="oc-top">
+    <div>
+      <span class="oc-kicker">Module 8 · HTML5</span>
+      <h1>Organisation du contenu : <code>div</code>, <code>span</code> et HTML sémantique</h1>
+    </div>
+    <button type="button" class="btn ghost small" id="themeBtn" aria-pressed="false">🌙 Mode sombre</button>
+  </header>
+
+  <!-- ===== Indicateur de progression ===== -->
+  <nav class="oc-progress" aria-label="Progression de la présentation">
+    <div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="barA11y"><div class="fill" id="fill"></div></div>
+    <ol class="dots" id="dots"></ol>
+  </nav>
+
+  <main class="oc-stage" id="stage">
+
+    <!-- ================= ÉTAPE 1 ================= -->
+    <section class="slide" data-step="0" aria-labelledby="t0">
+      <h2 id="t0">Étape 1 · Comprendre <code>div</code> et <code>span</code></h2>
+      <p class="lead">Ce sont deux « boîtes » <strong>génériques</strong> : elles servent à regrouper du contenu, mais elles ne disent rien sur sa signification. Clique sur les boutons colorés pour repérer les parties d'une balise.</p>
+
+      <div class="grid2">
+        <article class="card" data-card>
+          <div class="card-head"><span class="pill pill-block">BLOC</span><h3>&lt;div&gt;</h3></div>
+          <ul class="props">
+            <li>📦 Conteneur générique de type <strong>bloc</strong>.</li>
+            <li>🧩 Permet de <strong>regrouper plusieurs éléments</strong>.</li>
+            <li>↔️ Occupe généralement <strong>toute la largeur</strong> disponible.</li>
+            <li>⏎ <strong>Passe à la ligne</strong> avant et après.</li>
+          </ul>
+          <div class="focus-bar" role="group" aria-label="Mettre en évidence une partie du code">
+            <button type="button" class="chip is-on" data-focus="all">Tout</button>
+            <button type="button" class="chip" data-focus="open">Balise ouvrante</button>
+            <button type="button" class="chip" data-focus="text">Contenu</button>
+            <button type="button" class="chip" data-focus="close">Balise fermante</button>
+          </div>
+          <pre class="code" data-src="divEx" data-focus="all" aria-label="Exemple de code HTML avec div"></pre>
+          <p class="mini-label">Rendu (le contour pointillé montre la boîte <code>div</code>)</p>
+          <div class="preview prev-div" data-render="divEx"></div>
+        </article>
+
+        <article class="card" data-card>
+          <div class="card-head"><span class="pill pill-inline">EN LIGNE</span><h3>&lt;span&gt;</h3></div>
+          <ul class="props">
+            <li>🔤 Conteneur générique <strong>en ligne</strong>.</li>
+            <li>✂️ Permet de <strong>regrouper une partie du texte</strong>.</li>
+            <li>➡️ <strong>Ne provoque pas de retour à la ligne</strong>.</li>
+            <li>🎨 Utile pour <strong>styliser un mot</strong> ou une expression.</li>
+          </ul>
+          <div class="focus-bar" role="group" aria-label="Mettre en évidence une partie du code">
+            <button type="button" class="chip is-on" data-focus="all">Tout</button>
+            <button type="button" class="chip" data-focus="open">Balise ouvrante</button>
+            <button type="button" class="chip" data-focus="text">Contenu</button>
+            <button type="button" class="chip" data-focus="close">Balise fermante</button>
+          </div>
+          <pre class="code" data-src="spanEx" data-focus="all" aria-label="Exemple de code HTML avec span"></pre>
+          <p class="mini-label">Rendu (le contour pointillé montre le <code>span</code>)</p>
+          <div class="preview prev-span" data-render="spanEx"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= ÉTAPE 2 ================= -->
+    <section class="slide" data-step="1" aria-labelledby="t1">
+      <h2 id="t1">Étape 2 · Comparer <code>div</code> et <code>span</code></h2>
+      <p class="lead">Même contenu, deux balises différentes. Clique sur « Tester » pour voir ce que fait le navigateur.</p>
+      <div class="toolbar"><button type="button" class="btn" id="testAll">▶ Tout tester</button></div>
+
+      <div class="demo" data-demo="A">
+        <div class="demo-head"><h3>Exemple A : <code>div</code> (bloc)</h3><button type="button" class="btn small" data-test>▶ Tester</button></div>
+        <div class="demo-grid">
+          <div><div class="col-label">Code HTML</div><pre class="code" data-src="demoA"></pre></div>
+          <div><div class="col-label">Rendu dans le navigateur</div>
+            <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span class="url">https://monsite.fr/exemple-a.html</span></div>
+              <div class="browser-body" data-out><p class="placeholder">Clique sur « Tester » pour afficher le rendu.</p></div></div></div>
+        </div>
+        <p class="expl">Chaque <code>div</code> est un <strong>bloc</strong> : il commence sur une nouvelle ligne et s'étire sur toute la largeur.
+          <span class="measure" data-measure hidden></span></p>
+      </div>
+
+      <div class="demo" data-demo="B">
+        <div class="demo-head"><h3>Exemple B : <code>span</code> (en ligne)</h3><button type="button" class="btn small" data-test>▶ Tester</button></div>
+        <div class="demo-grid">
+          <div><div class="col-label">Code HTML</div><pre class="code" data-src="demoB"></pre></div>
+          <div><div class="col-label">Rendu dans le navigateur</div>
+            <div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span class="url">https://monsite.fr/exemple-b.html</span></div>
+              <div class="browser-body" data-out><p class="placeholder">Clique sur « Tester » pour afficher le rendu.</p></div></div></div>
+        </div>
+        <p class="expl">Chaque <code>span</code> est <strong>en ligne</strong> : il prend seulement la place de son contenu et s'écrit à la suite du précédent, sur la même ligne tant qu'il y a de la place.
+          <span class="measure" data-measure hidden></span></p>
+      </div>
+    </section>
+
+    <!-- ================= ÉTAPE 3 ================= -->
+    <section class="slide" data-step="2" aria-labelledby="t2">
+      <h2 id="t2">Étape 3 · Organisation générique ou sémantique ?</h2>
+      <p class="lead">Les deux structures donnent un rendu visuel très proche. La différence se joue dans le <strong>sens</strong> que le code donne à chaque zone.</p>
+      <div class="toolbar">
+        <button type="button" class="btn" id="robotBtn" aria-pressed="false">🤖 Voir ce que comprend un robot</button>
+        <span class="measure" style="color:var(--muted);font-weight:500">Robot = moteur de recherche ou lecteur d'écran.</span>
+      </div>
+
+      <div id="compare" class="grid2">
+        <article class="card">
+          <div class="card-head"><span class="pill pill-block">GÉNÉRIQUE</span><h3>Uniquement des div</h3></div>
+          <pre class="code" data-src="generic"></pre>
+          <div class="schema" data-kind="generic" role="img" aria-label="Schéma de page construite avec des div">
+            <div class="zone z-header"><span class="zt">&lt;div class="header"&gt;</span><span class="zn">En-tête</span><span class="zm">« div » : boîte sans signification</span></div>
+            <div class="zone z-nav"><span class="zt">&lt;div class="nav"&gt;</span><span class="zn">Navigation</span><span class="zm">« div » : boîte sans signification</span></div>
+            <div class="zone z-main"><span class="zt">&lt;div class="main"&gt;</span><span class="zn">Contenu principal</span><span class="zm">« div » : boîte sans signification</span></div>
+            <div class="zone z-footer"><span class="zt">&lt;div class="footer"&gt;</span><span class="zn">Pied de page</span><span class="zm">« div » : boîte sans signification</span></div>
+          </div>
+          <p class="verdict-box">Les noms de classes (<code>header</code>, <code>nav</code>…) ne sont que des étiquettes pour le développeur : les navigateurs et les robots ne les interprètent pas.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><span class="pill pill-inline">SÉMANTIQUE</span><h3>Balises HTML5</h3></div>
+          <pre class="code" data-src="semantic"></pre>
+          <div class="schema" data-kind="semantic" role="img" aria-label="Schéma de page construite avec des balises sémantiques">
+            <div class="zone z-header"><span class="zt">&lt;header&gt;</span><span class="zn">En-tête</span><span class="zm">✔ en-tête de la page</span></div>
+            <div class="zone z-nav"><span class="zt">&lt;nav&gt;</span><span class="zn">Navigation</span><span class="zm">✔ menu de navigation</span></div>
+            <div class="zone z-main"><span class="zt">&lt;main&gt;</span><span class="zn">Contenu principal</span><span class="zm">✔ contenu principal</span></div>
+            <div class="zone z-footer"><span class="zt">&lt;footer&gt;</span><span class="zn">Pied de page</span><span class="zm">✔ pied de page</span></div>
+          </div>
+          <p class="verdict-box">Le nom de la balise <strong>décrit le rôle</strong> de la zone : tout le monde (humains et machines) comprend la structure.</p>
+        </article>
+      </div>
+
+      <div class="callout"><strong>À retenir :</strong> même rendu à l'écran, mais seule la structure sémantique <em>apporte une signification</em> au contenu.</div>
+    </section>
+
+    <!-- ================= ÉTAPE 4 ================= -->
+    <section class="slide" data-step="3" aria-labelledby="t3">
+      <h2 id="t3">Étape 4 · Pourquoi utiliser les balises sémantiques ?</h2>
+      <p class="lead">Trois bonnes raisons de les préférer lorsqu'une balise adaptée existe.</p>
+
+      <div class="grid3">
+        <article class="card adv">
+          <div class="adv-ico" aria-hidden="true">🔎</div>
+          <h3>1. Mieux comprise par les navigateurs et les moteurs de recherche</h3>
+          <div class="bubble bad">🤖 Avec des <code>div</code> : « Quatre boîtes… laquelle contient l'essentiel ? »</div>
+          <div class="bubble good">🤖 Avec <code>&lt;main&gt;</code> : « Voici le contenu principal de la page. »</div>
+        </article>
+
+        <article class="card adv">
+          <div class="adv-ico" aria-hidden="true">♿</div>
+          <h3>2. Meilleure accessibilité pour les technologies d'assistance</h3>
+          <p style="font-size:.9rem;color:var(--muted)">Un lecteur d'écran peut sauter directement d'une zone à l'autre. Essaie :</p>
+          <div class="mini-page" aria-hidden="true">
+            <div class="mz" data-z="header">header</div><div class="mz" data-z="nav">nav</div>
+            <div class="mz" data-z="main">main</div><div class="mz" data-z="footer">footer</div>
+          </div>
+          <div class="jump" role="group" aria-label="Sauter à une zone">
+            <button type="button" class="chip" data-jump="header">En-tête</button>
+            <button type="button" class="chip" data-jump="nav">Navigation</button>
+            <button type="button" class="chip" data-jump="main">Principal</button>
+            <button type="button" class="chip" data-jump="footer">Pied</button>
+          </div>
+          <p class="say" id="say" aria-live="polite">🔊 Choisis une zone pour entendre ce que dit un lecteur d'écran.</p>
+        </article>
+
+        <article class="card adv">
+          <div class="adv-ico" aria-hidden="true">🧹</div>
+          <h3>3. Code plus clair et plus facile à maintenir</h3>
+          <pre class="code tiny" data-src="messy"></pre>
+          <div class="bubble bad">Que ferme chaque <code>&lt;/div&gt;</code> ?</div>
+          <pre class="code tiny" data-src="clean"></pre>
+          <div class="bubble good">Le nom des balises raconte la structure.</div>
+        </article>
+      </div>
+
+      <div class="callout warn"><strong>⚠ Attention :</strong> <code>div</code> et <code>span</code> <strong>restent utiles</strong> quand aucune balise sémantique adaptée n'existe : un <code>div</code> pour regrouper des éléments (mise en page, style), un <code>span</code> pour mettre en forme un mot.
+        <br><strong>Règle simple :</strong> sémantique d'abord, <code>div</code> / <code>span</code> ensuite.</div>
+    </section>
+
+    <!-- ================= ÉTAPE 5 ================= -->
+    <section class="slide" data-step="4" aria-labelledby="t4">
+      <h2 id="t4">Étape 5 · À toi de jouer</h2>
+      <p class="lead">Pour chaque situation, choisis la balise la plus adaptée puis clique sur « Vérifier ». Tu peux changer ta réponse et revérifier.</p>
+
+      <div class="quiz-head">
+        <div class="score" aria-live="polite"><span id="scoreTxt">Score : 0 / 4</span><small id="doneTxt">0 / 4 vérifiée(s)</small></div>
+        <button type="button" class="btn ghost small" id="resetBtn">↺ Recommencer</button>
+      </div>
+      <div id="quiz"></div>
+      <div class="final" id="final" hidden></div>
+    </section>
+
+  </main>
+
+  <!-- ===== Navigation Précédent / Suivant ===== -->
+  <footer class="oc-nav">
+    <button type="button" class="btn ghost" id="prevBtn">← Précédent</button>
+    <span class="count" id="stepLabel">Étape 1 / 5</span>
+    <button type="button" class="btn" id="nextBtn">Suivant →</button>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   SCRIPT : toute la logique de la présentation (aucune bibliothèque)
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- Raccourcis DOM ---------- */
+  var $  = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var app = $('#app');
+
+  /* ---------- Exemples de code (source unique pour affichage ET rendu) ---------- */
+  var CODES = {
+    divEx:  '<div>\n  <h2>Mon titre</h2>\n  <p>Mon paragraphe</p>\n</div>',
+    spanEx: '<p>Bienvenue dans le \n  <span class="important">cours HTML5</span>.\n</p>',
+    demoA:  '<div class="bloc">Premier bloc</div>\n<div class="bloc">Deuxième bloc</div>',
+    demoB:  '<span class="element">Premier élément</span>\n<span class="element">Deuxième élément</span>',
+    generic:  '<div class="header">En-tête</div>\n<div class="nav">Navigation</div>\n<div class="main">Contenu principal</div>\n<div class="footer">Pied de page</div>',
+    semantic: '<header>En-tête</header>\n<nav>Navigation</nav>\n<main>Contenu principal</main>\n<footer>Pied de page</footer>',
+    messy: '<div class="a">\n  <div class="b">\n    <div class="c">Texte</div>\n  </div>\n</div>',
+    clean: '<article>\n  <header>Titre</header>\n  <p>Texte</p>\n</article>'
+  };
+
+  /* ---------- Coloration syntaxique minimale ---------- */
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  /* Enveloppe le texte entre deux balises (ignore les blancs seuls) */
+  function wrapText(t) {
+    if (!t) { return ''; }
+    if (!t.trim()) { return esc(t); }
+    return '<span class="tk-text">' + esc(t) + '</span>';
+  }
+  /* Transforme une chaîne HTML en code coloré (balises ouvrantes, fermantes, contenu) */
+  function highlight(src) {
+    var re = /<(\/?)([a-zA-Z][\w-]*)((?:\s+[\w-]+(?:="[^"]*")?)*)\s*>/g;
+    var out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      out += wrapText(src.slice(last, m.index));
+      var kind  = m[1] ? 'close' : 'open';
+      var attrs = esc(m[3]).replace(/([\w-]+)=("[^"]*")/g,
+        '<span class="tk-attr">$1</span><span class="tk-br">=</span><span class="tk-str">$2</span>');
+      out += '<span class="tk-' + kind + '"><span class="tk-br">&lt;' + m[1] + '</span>' +
+             '<span class="tk-name">' + m[2] + '</span>' + attrs + '<span class="tk-br">&gt;</span></span>';
+      last = re.lastIndex;
+    }
+    return out + wrapText(src.slice(last));
+  }
+
+  /* Remplit tous les blocs <pre data-src> et les aperçus [data-render] */
+  $$('pre[data-src]').forEach(function (pre) { pre.innerHTML = highlight(CODES[pre.getAttribute('data-src')]); });
+  /* Le HTML injecté provient uniquement des constantes ci-dessus (contenu fiable) */
+  $$('[data-render]').forEach(function (box) { box.innerHTML = CODES[box.getAttribute('data-render')]; });
+
+  /* ---------- Thème clair / sombre ---------- */
+  var themeBtn = $('#themeBtn');
+  function setTheme(t) {
+    app.setAttribute('data-theme', t);
+    themeBtn.setAttribute('aria-pressed', String(t === 'dark'));
+    themeBtn.textContent = t === 'dark' ? '☀️ Mode clair' : '🌙 Mode sombre';
+    try { localStorage.setItem('oc-theme', t); } catch (e) { /* stockage indisponible (iframe, Moodle) : on ignore */ }
+  }
+  (function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem('oc-theme'); } catch (e) { saved = null; }
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(saved || (prefersDark ? 'dark' : 'light'));
+  })();
+  themeBtn.addEventListener('click', function () {
+    setTheme(app.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- Navigation entre les étapes ---------- */
+  var TITLES = ['div et span', 'Comparer', 'Générique ou sémantique', 'Pourquoi ?', 'À toi de jouer'];
+  var slides = $$('.slide');
+  var dotsBox = $('#dots');
+  var current = 0;
+
+  TITLES.forEach(function (title, i) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot';
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span>' + title + '</span>';
+    b.addEventListener('click', function () { go(i); });
+    li.appendChild(b); dotsBox.appendChild(li);
+  });
+
+  function go(n) {
+    current = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+    $$('.dot').forEach(function (d, i) {
+      d.classList.toggle('is-active', i === current);
+      d.classList.toggle('is-done', i < current);
+      if (i === current) { d.setAttribute('aria-current', 'step'); } else { d.removeAttribute('aria-current'); }
+    });
+    $('#fill').style.width = ((current + 1) / slides.length * 100) + '%';
+    $('#barA11y').setAttribute('aria-valuenow', String(current + 1));
+    $('#stepLabel').textContent = 'Étape ' + (current + 1) + ' / ' + slides.length;
+    $('#prevBtn').disabled = current === 0;
+    $('#nextBtn').disabled = current === slides.length - 1;
+    /* Remonte en haut de la présentation si elle n'est plus visible (sans bouger sinon) */
+    var top = app.getBoundingClientRect().top;
+    if (top < 0 && app.scrollIntoView) { app.scrollIntoView({ block: 'start' }); }
+  }
+  $('#prevBtn').addEventListener('click', function () { go(current - 1); });
+  $('#nextBtn').addEventListener('click', function () { go(current + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) { return; }
+    if (e.key === 'ArrowRight') { go(current + 1); }
+    else if (e.key === 'ArrowLeft') { go(current - 1); }
+  });
+
+  /* ---------- Étape 1 : mise en évidence ouvrante / contenu / fermante ---------- */
+  $$('[data-card]').forEach(function (card) {
+    var pre = $('pre.code', card);
+    var chips = $$('.chip[data-focus]', card);
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        pre.setAttribute('data-focus', chip.getAttribute('data-focus'));
+        chips.forEach(function (c) { c.classList.toggle('is-on', c === chip); });
+      });
+    });
+  });
+
+  /* ---------- Étape 2 : démonstrations « Tester » ---------- */
+  function runDemo(demo) {
+    var out = $('[data-out]', demo);
+    var key = demo.getAttribute('data-demo') === 'A' ? 'demoA' : 'demoB';
+    out.classList.remove('run');
+    out.innerHTML = CODES[key];            /* même code que celui affiché à gauche */
+    void out.offsetWidth;                  /* force le redémarrage de l'animation */
+    out.classList.add('run');
+    $('[data-test]', demo).textContent = '↻ Rejouer';
+
+    /* Mesure réelle dans le navigateur (affichée sous l'explication) */
+    var items = $$('.bloc, .element', out);
+    var cs = window.getComputedStyle(out);
+    var inner = out.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var msg = $('[data-measure]', demo);
+    if (inner > 0 && items.length) {
+      var tops = {};
+      items.forEach(function (el) { tops[Math.round(el.getBoundingClientRect().top)] = true; });
+      var lines = Object.keys(tops).length;
+      var widths = items.map(function (el) { return Math.round(el.getBoundingClientRect().width / inner * 100) + ' %'; });
+      msg.textContent = '📏 Mesure dans ton navigateur : ' + lines + ' ligne(s) occupée(s) ; largeur de chaque élément : ' + widths.join(' et ') + ' de la zone.';
+      msg.hidden = false;
+    }
+  }
+  $$('.demo').forEach(function (demo) {
+    $('[data-test]', demo).addEventListener('click', function () { runDemo(demo); });
+  });
+  $('#testAll').addEventListener('click', function () { $$('.demo').forEach(runDemo); });
+
+  /* ---------- Étape 3 : vue « robot » ---------- */
+  var robotBtn = $('#robotBtn');
+  robotBtn.addEventListener('click', function () {
+    var on = $('#compare').classList.toggle('robot');
+    robotBtn.setAttribute('aria-pressed', String(on));
+    robotBtn.textContent = on ? '👀 Revenir à la vue humaine' : '🤖 Voir ce que comprend un robot';
+  });
+
+  /* ---------- Étape 4 : navigation par repères (simulation lecteur d'écran) ---------- */
+  var SAY = {
+    header: '« Bannière ». Le lecteur d\'écran saute directement à l\'en-tête.',
+    nav:    '« Navigation ». Il va droit au menu, sans lire ce qui précède.',
+    main:   '« Principal ». Il atteint tout de suite le contenu important.',
+    footer: '« Pied de page ». Il saute aux informations du site.'
+  };
+  $$('[data-jump]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var z = btn.getAttribute('data-jump');
+      $$('.mz').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-z') === z); });
+      $$('[data-jump]').forEach(function (b) { b.classList.toggle('is-on', b === btn); });
+      $('#say').textContent = '🔊 ' + SAY[z] + ' (Avec des div seuls, il faudrait tout écouter dans l\'ordre.)';
+    });
+  });
+
+  /* ---------- Étape 5 : activité « À toi de jouer » ---------- */
+  var OPTIONS = ['div', 'span', 'header', 'main'];
+  var QUIZ = [
+    { title: 'Situation 1', text: 'Tu veux regrouper un titre, une image et un texte dans une même zone pour leur appliquer le même style. Aucune balise spécifique ne correspond à ce regroupement.',
+      answer: 'div',
+      why: {
+        div:    'Exact : <div> est le conteneur générique de type bloc. Il regroupe plusieurs éléments sans leur donner de sens particulier.',
+        span:   '<span> est en ligne : il sert à marquer un morceau de texte, pas à regrouper un titre, une image et un paragraphe.',
+        header: '<header> a un sens précis (en-tête d\'une page ou d\'une section). Ici, le regroupement n\'a aucune signification particulière.',
+        main:   '<main> désigne le contenu principal unique de la page, pas un simple regroupement pour appliquer un style.' } },
+    { title: 'Situation 2', text: 'Dans la phrase « Cette offre est gratuite pour tous. », tu veux mettre en rouge uniquement le mot « gratuite ».',
+      answer: 'span',
+      why: {
+        div:    '<div> est un bloc : il casserait la phrase en plusieurs lignes. Pour un seul mot dans un paragraphe, il faut un conteneur en ligne.',
+        span:   'Exact : <span> est un conteneur en ligne. Il enveloppe un mot sans provoquer de retour à la ligne, ce qui permet de le styliser.',
+        header: '<header> définit un en-tête, pas un mot à mettre en valeur dans une phrase.',
+        main:   '<main> désigne la zone principale de la page entière, pas un mot dans un paragraphe.' } },
+    { title: 'Situation 3', text: 'Tu veux définir l\'en-tête de la page : le logo et le titre du site, tout en haut.',
+      answer: 'header',
+      why: {
+        div:    'Cela fonctionnerait visuellement, mais <div> ne dit rien sur le rôle de la zone. Quand une balise sémantique existe, on la privilégie.',
+        span:   '<span> est un conteneur en ligne pour du texte ; il n\'est pas fait pour structurer l\'en-tête d\'une page.',
+        header: 'Exact : <header> est la balise sémantique de l\'en-tête. Elle indique aux navigateurs, aux robots et aux lecteurs d\'écran qu\'il s\'agit du haut de la page.',
+        main:   '<main> sert au contenu principal, pas à l\'en-tête. L\'en-tête est en dehors du contenu principal.' } },
+    { title: 'Situation 4', text: 'Tu cherches la balise qui identifie la zone principale du contenu de la page : l\'information centrale, hors menu et pied de page.',
+      answer: 'main',
+      why: {
+        div:    '<div> pourrait contenir ce contenu, mais sans le signaler comme principal. Une balise sémantique dédiée existe.',
+        span:   '<span> est en ligne et sert à marquer du texte ; il ne peut pas désigner la zone principale de la page.',
+        header: '<header> désigne un en-tête, pas le contenu central de la page.',
+        main:   'Exact : <main> identifie le contenu principal de la page. On l\'utilise une seule fois par page.' } }
+  ];
+
+  /* État : selected = choix courant ; checked = choix validé par « Vérifier » (null si non vérifié).
+     Le score est RECALCULÉ à chaque rendu à partir de cet état : aucun compteur incrémenté,
+     donc aucun double comptage possible. */
+  var state = [];
+  function freshState() { state = QUIZ.map(function () { return { selected: null, checked: null }; }); }
+  freshState();
+
+  var quizBox = $('#quiz');
+
+  /* Construction unique du DOM de l'activité */
+  QUIZ.forEach(function (q, i) {
+    var wrap = document.createElement('div');
+    wrap.className = 'q'; wrap.setAttribute('data-q', i);
+    var opts = OPTIONS.map(function (o) {
+      return '<button type="button" class="opt" role="radio" aria-checked="false" data-opt="' + o + '">&lt;' + o + '&gt;</button>';
+    }).join('');
+    wrap.innerHTML =
+      '<h3>' + q.title + '</h3><p class="sit">' + q.text + '</p>' +
+      '<div class="opts" role="radiogroup" aria-label="Choix de la balise pour la ' + q.title.toLowerCase() + '">' + opts + '</div>' +
+      '<div class="q-actions"><button type="button" class="btn small" data-check disabled>Vérifier</button></div>' +
+      '<div class="fb" data-fb hidden aria-live="polite"></div>';
+    quizBox.appendChild(wrap);
+  });
+
+  /* Délégation d'événements : sélection d'une option et clic sur « Vérifier » */
+  quizBox.addEventListener('click', function (e) {
+    var qEl = e.target.closest('.q');
+    if (!qEl) { return; }
+    var i = parseInt(qEl.getAttribute('data-q'), 10);
+    var opt = e.target.closest('[data-opt]');
+    var chk = e.target.closest('[data-check]');
+    if (opt) {
+      var val = opt.getAttribute('data-opt');
+      if (state[i].selected !== val) {
+        state[i].selected = val;
+        state[i].checked = null;          /* réponse modifiée : elle doit être revérifiée */
+      }
+      render();
+    } else if (chk && state[i].selected && state[i].checked === null) {
+      state[i].checked = state[i].selected;
+      render();
+    }
+  });
+
+  /* Calcule le score : nombre de réponses VÉRIFIÉES ET correctes */
+  function computeScore() {
+    return state.reduce(function (sum, s, i) { return sum + (s.checked === QUIZ[i].answer ? 1 : 0); }, 0);
+  }
+  function computeChecked() {
+    return state.filter(function (s) { return s.checked !== null; }).length;
+  }
+
+  /* Affiche l'état courant */
+  function render() {
+    $$('.q', quizBox).forEach(function (qEl, i) {
+      var q = QUIZ[i], s = state[i];
+      $$('[data-opt]', qEl).forEach(function (b) {
+        b.setAttribute('aria-checked', String(b.getAttribute('data-opt') === s.selected));
+      });
+      var verified = s.checked !== null, good = verified && s.checked === q.answer;
+      qEl.classList.toggle('is-ok', good);
+      qEl.classList.toggle('is-ko', verified && !good);
+      var btn = $('[data-check]', qEl);
+      btn.disabled = !s.selected || verified;
+      btn.textContent = verified ? 'Vérifié ✓' : 'Vérifier';
+      var fb = $('[data-fb]', qEl);
+      if (verified) {
+        fb.hidden = false;
+        fb.className = 'fb ' + (good ? 'ok' : 'ko');
+        fb.textContent = (good ? '✅ Bonne réponse ! ' : '❌ Pas tout à fait. ') + q.why[s.checked] +
+                         (good ? '' : ' Tu peux changer ta réponse et revérifier.');
+      } else {
+        fb.hidden = true; fb.textContent = '';
+      }
+    });
+    var score = computeScore(), done = computeChecked();
+    $('#scoreTxt').textContent = 'Score : ' + score + ' / ' + QUIZ.length;
+    $('#doneTxt').textContent = done + ' / ' + QUIZ.length + ' vérifiée(s)';
+
+    var fin = $('#final');
+    if (done === QUIZ.length) {
+      var msg = score === QUIZ.length
+        ? '🎉 Parfait ! Tu maîtrises le rôle de div, span et des balises sémantiques.'
+        : 'Tu as ' + score + ' bonne(s) réponse(s) sur ' + QUIZ.length + '. Modifie les réponses en rouge puis revérifie, ou clique sur « Recommencer ».';
+      fin.hidden = false;
+      fin.innerHTML = '<strong>Résultat final : ' + score + ' / ' + QUIZ.length + '</strong><br>' + msg;
+    } else {
+      fin.hidden = true; fin.textContent = '';
+    }
+  }
+
+  /* Recommencer : remet l'état à zéro (aucune réponse, aucun score) */
+  $('#resetBtn').addEventListener('click', function () {
+    freshState();
+    render();
+    var head = $('.quiz-head');
+    if (head && head.getBoundingClientRect().top < 0 && head.scrollIntoView) { head.scrollIntoView({ block: 'start' }); }
+  });
+
+  /* Test public minimal (utile pour la validation automatique) */
+  window.__oc = { state: function () { return state; }, score: computeScore, go: go };
+
+  /* ---------- Démarrage ---------- */
+  render();
+  go(0);
+})();
+</script>
+</body>
+</html>
