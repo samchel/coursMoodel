@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction au HTML5</title>
+<style>
+:root{
+  --bg:#f4f6fb;--card:#ffffff;--text:#1e293b;--muted:#64748b;--line:#e2e8f0;
+  --html:#e44d26;--css:#2965f1;--js:#d19a00;--ok:#16a34a;--bad:#dc2626;
+  --accent:#e44d26;--soft:#fdeee9;--shadow:0 8px 24px rgba(15,23,42,.08);
+  --codebg:#0f172a;--codefg:#e2e8f0;--radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#0b1220;--card:#162033;--text:#e5e7eb;--muted:#94a3b8;--line:#263449;
+  --html:#ff7a59;--css:#6d9bff;--js:#facc15;--ok:#4ade80;--bad:#f87171;
+  --accent:#ff7a59;--soft:#2a2030;--shadow:0 8px 24px rgba(0,0,0,.45);--codebg:#0a101c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:17px}
+button{font:inherit;cursor:pointer;color:inherit}
+.app{height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column}
+
+/* En-tête */
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800}
+.logo b{background:var(--html);color:#fff;border-radius:8px;padding:2px 8px;font-size:15px}
+.title{flex:1;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px}
+.icon-btn:hover{border-color:var(--accent)}
+.progress{height:6px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--html),var(--css));transition:width .4s ease}
+
+/* Zone des écrans */
+main{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:26px clamp(16px,5vw,64px) 32px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease,visibility .4s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3{line-height:1.2;margin:0 0 .4em}
+h2{font-size:clamp(1.4rem,3vw,2rem)}
+.tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--soft);padding:3px 10px;border-radius:99px;margin-bottom:10px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+code,.mono{font-family:ui-monospace,Consolas,Menlo,monospace}
+code{background:var(--soft);color:var(--accent);padding:1px 6px;border-radius:6px;font-size:.92em}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:700;background:var(--accent);color:#fff;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* Étapes progressives */
+.step{display:none}
+.step.on{display:block;animation:pop .5s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .35s}
+
+/* Accueil */
+.hero{text-align:center;padding-top:4vh}
+.hero h1{font-size:clamp(2rem,6vw,3.6rem)}
+.hero h1 span{background:linear-gradient(90deg,var(--html),var(--css));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge5{display:inline-flex;font-size:60px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px}
+
+/* A : navigateur / code */
+.window{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.panes{display:grid;grid-template-columns:1fr}
+#demo[data-mode="page"] .codepane,#demo[data-mode="code"] .pagepane{display:none}
+#demo[data-mode="split"] .panes{grid-template-columns:1fr 1fr}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--line);font-size:13px}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;background:#f87171}.dots i:nth-child(2){background:#fbbf24}.dots i:nth-child(3){background:#4ade80}
+.btab{background:var(--card);border-radius:8px 8px 0 0;padding:3px 12px;font-weight:600}
+.url{flex:1;background:var(--card);border-radius:99px;padding:2px 12px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.viewport{background:#fff;color:#222;padding:22px;min-height:290px;text-align:center;font-family:Georgia,serif}
+.viewport h1{font-size:1.7rem;color:#5b3a1e;margin:0 0 10px}
+.viewport p{margin:12px 0}
+.viewport a{color:#2563eb}
+.viewport svg{width:110px;height:auto}
+.codepane{background:var(--codebg)}
+.codepane .bar{background:#1e293b;color:#cbd5e1}
+.code{counter-reset:l;padding:12px 0;color:var(--codefg);font-family:ui-monospace,Consolas,Menlo,monospace;font-size:14px;min-height:290px}
+.code .l{counter-increment:l;white-space:pre-wrap;padding:1px 12px 1px 0;border-left:3px solid transparent}
+.code .l::before{content:counter(l);display:inline-block;width:2.4em;text-align:right;margin-right:12px;color:#64748b}
+.code .t{color:#ff8a65}.code .a{color:#ffd54f}.code .s{color:#81d4fa}
+[data-k]{cursor:pointer;transition:background .2s,outline-color .2s}
+.viewport [data-k]:hover,.btab[data-k]:hover{outline:2px dashed #94a3b8;outline-offset:3px}
+.code .l[data-k]:hover{background:rgba(255,255,255,.07)}
+.sel{outline:3px solid var(--html)!important;outline-offset:3px;border-radius:4px}
+.code .l.sel{outline:none!important;background:rgba(228,77,38,.28);border-left-color:var(--html);border-radius:0}
+.info{margin-top:14px;border-left:5px solid var(--accent);padding:10px 14px;background:var(--soft);border-radius:0 12px 12px 0;min-height:52px}
+
+/* B : notions */
+.notions{display:grid;gap:14px}
+.notion{display:flex;gap:14px;align-items:flex-start}
+.notion .ic{font-size:30px;flex:none}
+.letters{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.letter{flex:1 1 130px;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;text-align:center;min-height:100px;transition:.2s}
+.letter b{display:block;font-size:2rem;color:var(--accent)}
+.letter small{display:block;color:var(--muted)}
+.letter .exp{display:none;font-size:14px}
+.letter.open{border-color:var(--accent);background:var(--soft)}
+.letter.open .exp{display:block}.letter.open small{display:none}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tabs button{flex:1;border:2px solid var(--line);background:var(--bg);padding:8px;border-radius:12px;font-weight:700}
+.tabs button.on{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.cmp{background:var(--codebg);color:var(--codefg);border-radius:12px;padding:12px 14px;font-size:14px;white-space:pre-wrap}
+
+/* C1 : schéma */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.wf{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.blk{border:2px dashed #94a3b8;border-radius:10px;padding:10px;color:#334155;font-weight:600;background:#f8fafc;transition:.2s;text-align:left;width:100%}
+.blk:hover,.blk.on{border-color:var(--html);background:#fff1ec;transform:scale(1.02)}
+.blk.h{font-size:1.2rem}.blk.im{height:80px;display:flex;align-items:center;justify-content:center}
+.msgs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.msgs .step.on{display:block;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);padding:8px 14px;border-radius:10px}
+
+/* C2 : trio */
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lvl button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-weight:700}
+.lvl button.on{color:#fff;border-color:transparent}
+.lvl button.on.c1{background:var(--html)}.lvl button.on.c2{background:var(--css)}.lvl button.on.c3{background:var(--js);color:#111}
+.demo{background:#fff;color:#111;border-radius:12px;padding:16px;min-height:200px;border:1px solid var(--line);font-family:"Times New Roman",serif;transition:all .4s}
+.demo h3{font-size:1.17em;margin:0 0 6px}
+.demo button{font:13px Arial,sans-serif;cursor:default;color:#000}
+.demo.css-on{font-family:system-ui,Arial,sans-serif;background:linear-gradient(135deg,#fff7ed,#ffe4d0);border-radius:18px;padding:22px;text-align:center;box-shadow:0 10px 24px rgba(180,90,30,.25)}
+.demo.css-on h3{font-size:1.5rem;color:#9a3412}
+.demo.css-on button{background:#ea580c;color:#fff;border:0;border-radius:99px;padding:10px 22px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s}
+.demo.css-on.js-on button:hover{transform:scale(1.07)}
+.snip{margin-top:10px;font-size:13px}
+.explain{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+.explain .big{font-size:38px}
+
+/* C3 : activité */
+.match{display:grid;grid-template-columns:1fr 1.6fr;gap:18px}
+.lang,.role{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;text-align:left;width:100%;margin-bottom:10px;transition:.2s}
+.lang{font-weight:800;font-size:1.1rem}
+.lang:hover,.role:hover{transform:translateX(4px);border-color:var(--muted)}
+.lang.pick{border-color:var(--accent);background:var(--soft)}
+.done{cursor:default;opacity:.95}
+.done.html{border-color:var(--html);background:rgba(228,77,38,.12)}
+.done.css{border-color:var(--css);background:rgba(41,101,241,.12)}
+.done.js{border-color:var(--js);background:rgba(209,154,0,.15)}
+.feedback{min-height:48px;margin-top:6px;font-weight:600}
+
+/* D : définition */
+.defbox{background:linear-gradient(135deg,var(--html),var(--css));color:#fff;border-radius:20px;padding:6px;box-shadow:var(--shadow)}
+.defin{background:var(--card);color:var(--text);border-radius:16px;padding:22px 24px;font-size:clamp(1.1rem,2.4vw,1.45rem);font-weight:600;line-height:1.7}
+.defin .part{opacity:.13;transition:opacity .6s,background .6s;border-radius:6px;padding:1px 3px}
+.defin .part.on{opacity:1;background:var(--soft)}
+.defbox .cap{color:#fff;font-weight:700;padding:8px 16px;font-size:14px;letter-spacing:.04em}
+.caps{display:grid;gap:10px;margin-top:16px}
+.caps .step.on{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.caps .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+
+/* Quiz */
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;margin:8px 0;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.good{border-color:var(--ok);background:rgba(22,163,74,.13)}
+.opt.bad{border-color:var(--bad);background:rgba(220,38,38,.12)}
+.qfb{min-height:26px;font-weight:600;margin-top:6px}
+.score{font-size:1.2rem;font-weight:800}
+
+/* Pied */
+footer{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--card);border-top:1px solid var(--line)}
+footer .count{flex:1;text-align:center;color:var(--muted);font-size:14px}
+footer button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+@media (max-width:760px){
+  body{font-size:16px}
+  #demo[data-mode="split"] .panes,.cols,.trio,.match{grid-template-columns:1fr}
+  .title{display:none}.logo{flex:1}
+  .slide{padding:18px 14px 24px}
+  .viewport,.code{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo"><b>5</b> HTML5</div>
+    <div class="title">Partie 3 · Introduction au HTML5</div>
+    <button class="icon-btn" id="theme" aria-label="Changer de thème clair ou sombre" title="Mode clair / sombre">🌙</button>
+  </header>
+  <div class="progress" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="100"><i id="bar"></i></div>
+
+  <main>
+    <!-- 1. Accueil -->
+    <section class="slide active" aria-label="Accueil">
+      <div class="wrap hero">
+        <div class="badge5">🌐</div>
+        <h1>Introduction au <span>HTML5</span></h1>
+        <p class="lead" style="margin:0 auto 6px">Découvre le langage qui construit toutes les pages Web.</p>
+        <div class="pills">
+          <span class="pill">👀 Voir une page et son code</span>
+          <span class="pill">🧠 Comprendre le HTML5</span>
+          <span class="pill">🧩 Distinguer HTML, CSS et JavaScript</span>
+        </div>
+        <button class="btn" id="start">Commencer ▸</button>
+        <p class="lead" style="margin:18px auto 0;font-size:14px">Astuce : utilise les boutons « Précédent / Suivant » ou les flèches du clavier.</p>
+      </div>
+    </section>
+
+    <!-- 2. A : découverte visuelle -->
+    <section class="slide" aria-label="Découverte visuelle">
+      <div class="wrap">
+        <span class="tag">A · Découverte visuelle</span>
+        <h2>Une page Web, deux visages</h2>
+        <p class="lead">Ce que tu vois dans le navigateur est décrit par du code HTML. Clique sur le bouton pour passer de l'un à l'autre.</p>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn" id="toggleView">&lt;/&gt; Voir le code HTML</button>
+          <button class="btn ghost" id="splitView">⇆ Côte à côte</button>
+        </div>
+        <div class="window" id="demo" data-mode="page">
+          <div class="panes">
+            <div class="pagepane">
+              <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="btab" data-k="title">Mon petit café</span><span class="url">🔒 mon-site/index.html</span></div>
+              <div class="viewport">
+                <h1 data-k="h1">Bienvenue au Petit Café</h1>
+                <svg data-k="img" viewBox="0 0 120 90" role="img" aria-label="Une tasse de café"><ellipse cx="55" cy="78" rx="45" ry="9" fill="#d6c3a5"/><path d="M15 30h80v22a38 30 0 0 1-80 0z" fill="#fff" stroke="#8b5a2b" stroke-width="4"/><path d="M95 36h8a12 12 0 0 1 0 24h-10" fill="none" stroke="#8b5a2b" stroke-width="4"/><ellipse cx="55" cy="30" rx="40" ry="7" fill="#6f4224"/><path d="M40 20q-6-8 0-14M60 20q-6-8 0-14" fill="none" stroke="#b0a090" stroke-width="3" stroke-linecap="round"/></svg>
+                <p data-k="p">Ici, on sert du café frais chaque matin.</p>
+                <a href="#" data-k="a" onclick="return false">Voir le menu</a>
+              </div>
+            </div>
+            <div class="codepane">
+              <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>📝 index.html — éditeur de code</span></div>
+              <div class="code" aria-label="Code HTML de la page">
+<div class="l"><span class="t">&lt;!DOCTYPE html&gt;</span></div>
+<div class="l"><span class="t">&lt;html</span> <span class="a">lang</span>=<span class="s">"fr"</span><span class="t">&gt;</span></div>
+<div class="l"><span class="t">&lt;head&gt;</span></div>
+<div class="l" data-k="title">  <span class="t">&lt;title&gt;</span>Mon petit café<span class="t">&lt;/title&gt;</span></div>
+<div class="l"><span class="t">&lt;/head&gt;</span></div>
+<div class="l"><span class="t">&lt;body&gt;</span></div>
+<div class="l" data-k="h1">  <span class="t">&lt;h1&gt;</span>Bienvenue au Petit Café<span class="t">&lt;/h1&gt;</span></div>
+<div class="l" data-k="img">  <span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"tasse.png"</span> <span class="a">alt</span>=<span class="s">"Une tasse"</span><span class="t">&gt;</span></div>
+<div class="l" data-k="p">  <span class="t">&lt;p&gt;</span>Ici, on sert du café frais…<span class="t">&lt;/p&gt;</span></div>
+<div class="l" data-k="a">  <span class="t">&lt;a</span> <span class="a">href</span>=<span class="s">"menu.html"</span><span class="t">&gt;</span>Voir le menu<span class="t">&lt;/a&gt;</span></div>
+<div class="l"><span class="t">&lt;/body&gt;</span></div>
+<div class="l"><span class="t">&lt;/html&gt;</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info" id="info">👆 Clique sur un élément de la page, ou sur une ligne de code, pour voir leur lien.</div>
+      </div>
+    </section>
+
+    <!-- 3. B : qu'est-ce que le HTML5 -->
+    <section class="slide" aria-label="Qu'est-ce que le HTML5 ?">
+      <div class="wrap">
+        <span class="tag">B · Qu'est-ce que le HTML5 ?</span>
+        <h2>Les notions, pas à pas</h2>
+        <p class="lead">Clique sur « Afficher la suite » pour faire apparaître chaque notion.</p>
+        <div class="notions">
+          <div class="card notion step"><div class="ic">📄</div><div><h3>1. Le HTML</h3><p style="margin:0">C'est le langage utilisé pour <b>décrire le contenu</b> d'une page Web : ses titres, ses textes, ses images, ses liens.</p></div></div>
+
+          <div class="card notion step"><div class="ic">🔤</div><div style="flex:1"><h3>2. L'acronyme HTML</h3><p style="margin:0">Clique sur chaque lettre pour découvrir sa signification.</p>
+            <div class="letters">
+              <button class="letter"><b>H</b><small>HyperText</small><span class="exp"><b style="font-size:1rem">HyperText</b><br>Du texte avec des <b>liens</b> vers d'autres pages.</span></button>
+              <button class="letter"><b>T</b><small>…</small><span class="exp">fait partie de <b>HyperText</b> (le « Text »)</span></button>
+              <button class="letter"><b>M</b><small>Markup</small><span class="exp"><b style="font-size:1rem">Markup</b><br>Le <b>balisage</b> : on entoure le contenu avec des balises.</span></button>
+              <button class="letter"><b>L</b><small>Language</small><span class="exp"><b style="font-size:1rem">Language</b><br>Un <b>langage</b> compris par les navigateurs.</span></button>
+            </div></div></div>
+
+          <div class="card notion step"><div class="ic">🚀</div><div><h3>3. Le HTML5</h3><p style="margin:0">C'est une <b>version majeure</b> du HTML. Elle apporte notamment des <b>éléments sémantiques</b> et des <b>fonctionnalités multimédias</b> (audio, vidéo…).</p></div></div>
+
+          <div class="card notion step"><div class="ic">⚖️</div><div style="flex:1"><h3>4. Langage de programmation ou de balisage ?</h3>
+            <div class="tabs"><button class="on" data-c="prog">Programmation</button><button data-c="bal">Balisage (HTML)</button></div>
+            <div class="cmp" id="cmp"></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. C1 : rôle structure -->
+    <section class="slide" aria-label="Rôle du HTML5">
+      <div class="wrap">
+        <span class="tag">C · Rôle du HTML5</span>
+        <h2>Le HTML structure la page</h2>
+        <div class="msgs">
+          <div class="step">🏗️ Il <b>structure</b> le contenu</div>
+          <div class="step">🗂️ Il <b>organise</b> les éléments</div>
+          <div class="step">🧱 C'est la <b>base</b> de toute page Web</div>
+        </div>
+        <div class="cols">
+          <div class="wf" aria-label="Schéma d'une page Web">
+            <button class="blk h" data-w="h">🔠 Un titre</button>
+            <button class="blk im" data-w="img">🖼️ Une image</button>
+            <button class="blk" data-w="p">📝 Un paragraphe de texte</button>
+            <button class="blk" data-w="a">🔗 Un lien</button>
+            <button class="blk" data-w="ul">📋 Une liste</button>
+          </div>
+          <div class="card" id="wInfo"><h3>👈 Clique sur un bloc</h3><p style="margin:0">Chaque bloc de la page correspond à un type d'élément HTML.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. C2 : trio -->
+    <section class="slide" aria-label="HTML, CSS et JavaScript">
+      <div class="wrap">
+        <span class="tag">C · Trois technologies complémentaires</span>
+        <h2>HTML + CSS + JavaScript</h2>
+        <p class="lead">Une même carte, construite en 3 étapes. Clique sur les boutons pour ajouter chaque technologie.</p>
+        <div class="row lvl" style="margin-bottom:14px">
+          <button class="c1 on" data-l="1">1 · HTML seul</button>
+          <button class="c2" data-l="2">2 · + CSS</button>
+          <button class="c3" data-l="3">3 · + JavaScript</button>
+        </div>
+        <div class="trio">
+          <div>
+            <div class="demo" id="dm">
+              <h3>Café du matin</h3>
+              <p>Un bon café chaud pour bien démarrer la journée.</p>
+              <button id="dmBtn">Commander</button>
+              <p id="dmMsg" style="margin:10px 0 0;min-height:1.4em"></p>
+            </div>
+            <div class="mono snip cmp" id="snip"></div>
+          </div>
+          <div class="card" id="trioTxt"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. C3 : activité -->
+    <section class="slide" aria-label="Mini-activité">
+      <div class="wrap">
+        <span class="tag">🎯 Mini-activité</span>
+        <h2>Qui fait quoi ?</h2>
+        <p class="lead">Clique d'abord sur une technologie, puis sur son rôle.</p>
+        <div class="match">
+          <div id="langs">
+            <button class="lang" data-id="html">🧱 HTML</button>
+            <button class="lang" data-id="css">🎨 CSS</button>
+            <button class="lang" data-id="js">⚡ JavaScript</button>
+          </div>
+          <div id="roles"></div>
+        </div>
+        <div class="feedback" id="mfb" aria-live="polite"></div>
+        <button class="btn ghost" id="mreset">↺ Recommencer</button>
+      </div>
+    </section>
+
+    <!-- 7. D : définition -->
+    <section class="slide" aria-label="Définition à retenir">
+      <div class="wrap">
+        <span class="tag">D · À retenir</span>
+        <h2>La définition essentielle</h2>
+        <div class="defbox">
+          <div class="cap">⭐ DÉFINITION À RETENIR</div>
+          <div class="defin">
+            « <span class="part" id="p1">Le HTML est un langage de balisage</span>
+            <span class="part" id="p2">qui permet de structurer le contenu d'une page Web.</span>
+            <span class="part" id="p3">HTML5 est une version majeure</span>
+            <span class="part" id="p4">qui apporte notamment des éléments sémantiques et des fonctionnalités multimédias.</span> »
+          </div>
+        </div>
+        <div class="caps">
+          <div class="step" data-t="#p1"><span class="n">1</span><span><b>Langage de balisage</b> : on décrit le contenu avec des balises.</span></div>
+          <div class="step" data-t="#p2"><span class="n">2</span><span><b>Structurer</b> : organiser titres, paragraphes, images, liens…</span></div>
+          <div class="step" data-t="#p3"><span class="n">3</span><span><b>HTML5</b> : la version moderne et majeure du HTML.</span></div>
+          <div class="step" data-t="#p4"><span class="n">4</span><span><b>Nouveautés</b> : des balises qui donnent du sens et de l'audio / de la vidéo.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Quiz -->
+    <section class="slide" aria-label="Vérification des acquis">
+      <div class="wrap">
+        <span class="tag">✅ Vérifie ta compréhension</span>
+        <h2>Quiz express</h2>
+        <div class="card" id="quiz"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="btn ghost" id="prev">◂ Précédent</button>
+    <div class="count" id="count"></div>
+    <button class="btn" id="next">Suivant ▸</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var slides=$$('.slide'),cur=0,last=slides.length-1;
+
+  /* Thème */
+  var root=document.documentElement,tb=$('#theme');
+  function setTheme(t){root.setAttribute('data-theme',t);tb.textContent=t==='dark'?'☀️':'🌙'}
+  try{setTheme(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){setTheme('light')}
+  tb.onclick=function(){setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark')};
+
+  /* Navigation et étapes progressives */
+  function steps(s){return $$('.step',s)}
+  function revealNext(s){
+    var st=steps(s).filter(function(x){return !x.classList.contains('on')})[0];
+    if(!st)return false;
+    st.classList.add('on');
+    if(st.dataset.t){var t=$(st.dataset.t);if(t)t.classList.add('on')}
+    return true;
+  }
+  function remaining(s){return steps(s).filter(function(x){return !x.classList.contains('on')}).length}
+  function update(){
+    $('#bar').style.width=((cur+1)/slides.length*100)+'%';
+    $('#count').textContent='Écran '+(cur+1)+' / '+slides.length;
+    $('#prev').disabled=cur===0;
+    var r=remaining(slides[cur]);
+    $('#next').textContent=r>0?'Afficher la suite ▾':'Suivant ▸';
+    $('#next').disabled=(cur===last&&r===0);
+    $('.progress').setAttribute('aria-valuenow',Math.round((cur+1)/slides.length*100));
+  }
+  function go(i){
+    slides[cur].classList.remove('active');cur=i;
+    var s=slides[cur];s.classList.add('active');s.scrollTop=0;
+    if(steps(s).length&&!steps(s).some(function(x){return x.classList.contains('on')}))revealNext(s);
+    update();
+  }
+  function next(){if(revealNext(slides[cur])){update();return}if(cur<last)go(cur+1)}
+  function prev(){if(cur>0)go(cur-1)}
+  $('#next').onclick=next;$('#prev').onclick=prev;$('#start').onclick=next;
+  document.addEventListener('keydown',function(e){
+    if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();
+  });
+
+  /* A : page <-> code */
+  var demo=$('#demo'),info=$('#info');
+  var texts={
+    title:'<code>&lt;title&gt;</code> : le titre affiché dans l\'onglet du navigateur.',
+    h1:'<code>&lt;h1&gt;</code> : le titre principal de la page.',
+    img:'<code>&lt;img&gt;</code> : insère une image.',
+    p:'<code>&lt;p&gt;</code> : un paragraphe de texte.',
+    a:'<code>&lt;a&gt;</code> : un lien vers une autre page.'
+  };
+  function selectK(k){
+    $$('.sel',demo).forEach(function(x){x.classList.remove('sel')});
+    $$('[data-k="'+k+'"]',demo).forEach(function(x){x.classList.add('sel')});
+    var hint=demo.dataset.mode==='page'?' 👉 Clique sur « Voir le code » pour retrouver sa ligne.':demo.dataset.mode==='code'?' 👉 Reviens à la page pour voir son effet.':' La ligne de code et l\'élément sont reliés.';
+    info.innerHTML='🔗 '+texts[k]+hint;
+  }
+  $$('[data-k]',demo).forEach(function(el){el.addEventListener('click',function(e){e.preventDefault();selectK(el.dataset.k)})});
+  var tv=$('#toggleView');
+  function setMode(m){
+    demo.dataset.mode=m;
+    tv.innerHTML=m==='page'?'&lt;/&gt; Voir le code HTML':'🌐 Voir la page dans le navigateur';
+    $('#splitView').textContent=m==='split'?'✕ Fermer la vue côte à côte':'⇆ Côte à côte';
+  }
+  tv.onclick=function(){setMode(demo.dataset.mode==='page'?'code':'page')};
+  $('#splitView').onclick=function(){setMode(demo.dataset.mode==='split'?'page':'split')};
+
+  /* B : lettres et comparaison */
+  $$('.letter').forEach(function(l){l.onclick=function(){l.classList.toggle('open')}});
+  var cmpData={
+    prog:'🧮 Un langage de programmation donne des INSTRUCTIONS :\n   calculer, décider, répéter…\n\n   si (age >= 18) { afficher("Majeur") }\n\n➜ Il fait « faire » des choses à l\'ordinateur.',
+    bal:'🏷️ Un langage de balisage DÉCRIT le contenu avec des balises :\n\n   <p>Bonjour !</p>\n   ↳ « ceci est un paragraphe »\n\n➜ Il ne calcule rien : il étiquette et structure.'
+  };
+  function setCmp(c){$('#cmp').textContent=cmpData[c];$$('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.c===c)})}
+  $$('.tabs button').forEach(function(b){b.onclick=function(){setCmp(b.dataset.c)}});setCmp('prog');
+
+  /* C1 : schéma */
+  var wd={
+    h:['Titres','<code>&lt;h1&gt;</code> à <code>&lt;h6&gt;</code>','Ils organisent la page en niveaux : du plus important (h1) au moins important (h6).'],
+    img:['Images','<code>&lt;img&gt;</code>','Elle affiche une image dans la page.'],
+    p:['Paragraphes','<code>&lt;p&gt;</code>','Ils contiennent les textes de la page.'],
+    a:['Liens','<code>&lt;a&gt;</code>','Ils permettent d\'aller vers une autre page : c\'est le « HyperText » du HTML.'],
+    ul:['Autres éléments : les listes','<code>&lt;ul&gt;</code> et <code>&lt;li&gt;</code>','Elles présentent des informations sous forme de liste. Il existe beaucoup d\'autres éléments (boutons, tableaux…).']
+  };
+  $$('.blk').forEach(function(b){b.onclick=function(){
+    $$('.blk').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    var d=wd[b.dataset.w];$('#wInfo').innerHTML='<h3>'+d[0]+'</h3><p>Balise : '+d[1]+'</p><p style="margin:0">'+d[2]+'</p>';
+  }});
+
+  /* C2 : trio */
+  var lv={
+    1:{i:'🧱',t:'HTML : la structure',x:'Le HTML pose les éléments : un titre, un texte, un bouton. Sans style, la page est simple et brute. Essaie de cliquer sur le bouton : rien ne se passe.',s:'<h3>Café du matin</h3>\n<p>…</p>\n<button>Commander</button>'},
+    2:{i:'🎨',t:'CSS : la présentation',x:'Le CSS ajoute les couleurs, les formes, les polices et la mise en page. Le contenu est le même, mais la carte est plus belle. Le bouton ne fait toujours rien.',s:'button {\n  background: orange;\n  border-radius: 99px;\n}'},
+    3:{i:'⚡',t:'JavaScript : l\'interactivité',x:'Le JavaScript réagit aux actions de l\'utilisateur. Clique maintenant sur le bouton « Commander » !',s:'bouton.onclick = function () {\n  afficher("Commande envoyée");\n}'}
+  };
+  var dm=$('#dm'),count=0;
+  function setLvl(n){
+    dm.classList.toggle('css-on',n>=2);dm.classList.toggle('js-on',n>=3);dm.dataset.l=n;
+    $$('.lvl button').forEach(function(b){b.classList.toggle('on',+b.dataset.l===n)});
+    var d=lv[n];$('#trioTxt').innerHTML='<div style="font-size:42px">'+d.i+'</div><h3>'+d.t+'</h3><p>'+d.x+'</p><p class="lead" style="margin:0;font-size:15px">🏠 '+['','Les murs de la maison','La peinture et la décoration','L\'électricité et les interrupteurs'][n]+'</p>';
+    $('#snip').textContent=d.s;$('#dmMsg').textContent='';count=0;
+  }
+  $$('.lvl button').forEach(function(b){b.onclick=function(){setLvl(+b.dataset.l)}});
+  $('#dmBtn').onclick=function(){
+    if(+dm.dataset.l===3){count++;$('#dmMsg').textContent='✔ Commande envoyée ! ('+count+')'}
+    else $('#dmMsg').textContent='';
+  };
+  setLvl(1);
+
+  /* C3 : activité d'association */
+  var roles=[
+    {id:'css',t:'Gérer la présentation : couleurs, polices, mise en page'},
+    {id:'js',t:'Ajouter de l\'interactivité : réagir au clic, afficher un message'},
+    {id:'html',t:'Structurer le contenu : titres, paragraphes, images, liens'}
+  ];
+  var names={html:'HTML',css:'CSS',js:'JavaScript'},pick=null,found=0,fb=$('#mfb');
+  function buildRoles(){
+    var box=$('#roles');box.innerHTML='';
+    roles.slice().sort(function(){return Math.random()-.5}).forEach(function(r){
+      var b=document.createElement('button');b.className='role';b.textContent=r.t;b.dataset.id=r.id;
+      b.onclick=function(){choose(b)};box.appendChild(b);
+    });
+  }
+  function choose(b){
+    if(b.classList.contains('done'))return;
+    if(!pick){fb.textContent='👆 Choisis d\'abord une technologie à gauche.';return}
+    if(pick.dataset.id===b.dataset.id){
+      b.classList.add('done',b.dataset.id);pick.classList.add('done',pick.dataset.id);pick.classList.remove('pick');
+      b.textContent='✔ '+names[b.dataset.id]+' : '+b.textContent;pick=null;found++;
+      fb.textContent=found===3?'🎉 Bravo ! HTML structure, CSS embellit, JavaScript rend interactif.':'✅ Bonne association !';
+    }else{
+      b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+      fb.textContent='🤔 Pas tout à fait. Relis le rôle et essaie encore !';
+    }
+  }
+  $$('.lang').forEach(function(l){l.onclick=function(){
+    if(l.classList.contains('done'))return;
+    $$('.lang').forEach(function(x){x.classList.remove('pick')});l.classList.add('pick');pick=l;
+    fb.textContent='Maintenant, clique sur son rôle.';
+  }});
+  function resetAct(){pick=null;found=0;fb.textContent='';$$('.lang').forEach(function(l){l.className='lang'});buildRoles()}
+  $('#mreset').onclick=resetAct;buildRoles();
+
+  /* Quiz */
+  var qs=[
+    {q:'Quel est le rôle principal du HTML ?',o:['Ajouter des animations et réagir aux clics','Structurer le contenu d\'une page Web','Choisir les couleurs et les polices'],a:1,e:'Le HTML structure le contenu. Les couleurs relèvent du CSS et l\'interactivité du JavaScript.'},
+    {q:'Le HTML est un langage…',o:['de balisage','de programmation','de base de données'],a:0,e:'Le HTML décrit le contenu avec des balises : c\'est un langage de balisage.'}
+  ];
+  var qi=0,score=0,qz=$('#quiz');
+  function showQ(){
+    if(qi>=qs.length){
+      qz.innerHTML='<div style="text-align:center"><div style="font-size:52px">'+(score===qs.length?'🏆':'👍')+'</div><p class="score">Score : '+score+' / '+qs.length+'</p><p>'+(score===qs.length?'Excellent ! Tu as compris l\'essentiel du HTML5.':'Revois les notions puis réessaie.')+'</p><button class="btn" id="qr">↺ Recommencer le quiz</button></div>';
+      $('#qr').onclick=function(){qi=0;score=0;showQ()};return;
+    }
+    var q=qs[qi];
+    qz.innerHTML='<p style="color:var(--muted);margin:0">Question '+(qi+1)+' / '+qs.length+'</p><h3>'+q.q+'</h3><div id="opts"></div><div class="qfb" id="qfb" aria-live="polite"></div><div id="qn"></div>';
+    q.o.forEach(function(t,i){
+      var b=document.createElement('button');b.className='opt';b.textContent=t;
+      b.onclick=function(){
+        $$('.opt').forEach(function(x,j){x.disabled=true;if(j===q.a)x.classList.add('good')});
+        if(i===q.a){score++;$('#qfb').textContent='✅ Bonne réponse ! '+q.e}
+        else{b.classList.add('bad');$('#qfb').textContent='❌ Pas tout à fait. '+q.e}
+        var n=document.createElement('button');n.className='btn';n.style.marginTop='10px';n.textContent=qi===qs.length-1?'Voir mon score':'Question suivante ▸';
+        n.onclick=function(){qi++;showQ()};$('#qn').appendChild(n);
+      };
+      $('#opts').appendChild(b);
+    });
+  }
+  showQ();
+  update();
+})();
+</script>
+</body>
+</html>
