@@ -210,6 +210,12 @@
 .oc-nav{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:18px}
 .oc-nav .count{color:var(--muted); font-size:.9rem}
 
+
+/* ---------- Plein écran ---------- */
+.oc-top-actions{display:flex; gap:8px; flex-wrap:wrap}
+.oc-app:fullscreen,.oc-app:-webkit-full-screen{max-width:none; width:100%; height:100%; margin:0; border-radius:0; overflow:auto; padding:24px 32px 32px}
+.oc-app:fullscreen::backdrop{background:var(--bg)}
+
 .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
 @media (prefers-reduced-motion:reduce){
@@ -227,7 +233,10 @@
       <span class="oc-kicker">Module 8 · HTML5</span>
       <h1>Organisation du contenu : <code>div</code>, <code>span</code> et HTML sémantique</h1>
     </div>
-    <button type="button" class="btn ghost small" id="themeBtn" aria-pressed="false">🌙 Mode sombre</button>
+    <div class="oc-top-actions">
+      <button type="button" class="btn ghost small" id="fsBtn" aria-pressed="false">⛶ Plein écran</button>
+      <button type="button" class="btn ghost small" id="themeBtn" aria-pressed="false">🌙 Mode sombre</button>
+    </div>
   </header>
 
   <!-- ===== Indicateur de progression ===== -->
@@ -492,6 +501,32 @@
   themeBtn.addEventListener('click', function () {
     setTheme(app.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   });
+
+  /* ---------- Plein écran ---------- */
+  var fsBtn = $('#fsBtn');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  var fsSupported = !!(app.requestFullscreen || app.webkitRequestFullscreen);
+  function updateFsBtn() {
+    var on = fsElement() === app;
+    fsBtn.setAttribute('aria-pressed', String(on));
+    fsBtn.textContent = on ? '✕ Quitter le plein écran' : '⛶ Plein écran';
+  }
+  if (!fsSupported) {
+    fsBtn.hidden = true;   /* navigateur ou iframe sans autorisation : on masque le bouton */
+  } else {
+    fsBtn.addEventListener('click', function () {
+      try {
+        if (fsElement()) {
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else {
+          var r = (app.requestFullscreen || app.webkitRequestFullscreen).call(app);
+          if (r && r.catch) { r.catch(function () { /* refusé (ex. iframe Moodle sans allowfullscreen) */ }); }
+        }
+      } catch (e) { /* ignore */ }
+    });
+    document.addEventListener('fullscreenchange', updateFsBtn);
+    document.addEventListener('webkitfullscreenchange', updateFsBtn);
+  }
 
   /* ---------- Navigation entre les étapes ---------- */
   var TITLES = ['div et span', 'Comparer', 'Générique ou sémantique', 'Pourquoi ?', 'À toi de jouer'];
