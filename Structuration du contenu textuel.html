@@ -193,9 +193,25 @@ ul.checks li.n::before{content:"✗";color:var(--ko)}
   .brand span{display:none}
   .editor,iframe.preview{height:300px}
 }
+#fullscreenBtn {
+    position: fixed;
+    top: 15px;
+    right: 250px;
+    z-index: 99999;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    cursor: pointer;
+}
 </style>
 </head>
 <body>
+<button id="fullscreenBtn" onclick="toggleFullscreen()">
+    ⛶ Plein écran
+</button>
 <noscript><p style="padding:20px">Cette présentation interactive nécessite JavaScript.</p></noscript>
 
 <header class="top">
@@ -803,6 +819,21 @@ function makeEditor(host,value,label,onInput){
   });
 })();
 })();
+
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+    } else {
+        document.exitFullscreen();
+    }
+}
+
+document.addEventListener("fullscreenchange", function () {
+    document.getElementById("fullscreenBtn").textContent =
+        document.fullscreenElement
+        ? "✕ Quitter le plein écran"
+        : "⛶ Plein écran";
+});
 </script>
 </body>
 </html>
