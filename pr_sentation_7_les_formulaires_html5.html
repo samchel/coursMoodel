@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="fr" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7. Les formulaires HTML5 — Présentation Interactive</title>
+
+  <!-- Polices Google Fonts : Inter (UI) & JetBrains Mono (Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Variables CSS pour transitions fluides Clair/Sombre & Coloration syntaxique -->
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    html.dark {
+      --bg-page: #0b1120;
+      --bg-card: #131c31;
+      --bg-subtle: #1e293b;
+      --border-color: #27354f;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --code-bg: #090e1a;
+      --code-text: #e2e8f0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .theme-subtle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-color);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Animation d'apparition des diapositives */
+    .slide {
+      display: none;
+      animation: slideFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Coloration syntaxique HTML propre */
+    .code-block {
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .hl-tag { color: #f472b6; }     /* Rose : noms de balises */
+    .hl-attr { color: #38bdf8; }    /* Bleu ciel : attributs */
+    .hl-val { color: #a3e635; }     /* Vert lime : valeurs */
+    .hl-punc { color: #94a3b8; }    /* Gris : < > = */
+    .hl-comm { color: #64748b; font-style: italic; } /* Commentaires */
+
+    /* Barre de défilement discrète si écran très petit */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col font-sans antialiased select-none">
+
+  <!-- ==================== BARRE SUPÉRIEURE DISCRÈTE ==================== -->
+  <header class="theme-card border-b px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-20">
+    <!-- Logo / Titre du cours -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm shrink-0">
+        &lt;/&gt;
+      </span>
+      <div class="truncate">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block leading-none">
+          Cours HTML5
+        </span>
+        <h1 class="text-sm sm:text-base font-bold truncate">
+          7. Les formulaires HTML5
+        </h1>
+      </div>
+    </div>
+
+    <!-- Contrôles : Thème & Plein écran -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Bouton Mode Clair / Sombre -->
+      <button
+        id="btn-theme"
+        type="button"
+        title="Basculer le thème clair / sombre"
+        aria-label="Basculer le thème clair / sombre"
+        class="p-2 rounded-lg theme-subtle border hover:border-indigo-400 dark:hover:border-indigo-500 transition flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+      >
+        <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="icon-moon" class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="hidden sm:inline" id="theme-label">Sombre</span>
+      </button>
+
+      <!-- Bouton Plein Écran -->
+      <button
+        id="btn-fullscreen"
+        type="button"
+        title="Mode Plein Écran"
+        aria-label="Mode Plein Écran"
+        class="p-2 rounded-lg theme-subtle border hover:border-indigo-400 dark:hover:border-indigo-500 transition flex items-center gap-1.5 text-xs font-medium cursor-pointer"
+      >
+        <svg id="icon-fs-enter" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+        <svg id="icon-fs-exit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>
+        </svg>
+        <span class="hidden sm:inline" id="fs-label">Plein écran</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== ZONE PRINCIPALE DES DIAPOSITIVES ==================== -->
+  <main id="slides-container" class="flex-1 relative overflow-y-auto overflow-x-hidden flex items-center justify-center p-4 sm:p-6 md:p-8 select-text">
+
+    <!-- ================================================================== -->
+    <!-- DIAPO 1 : TITRE & OBJECTIF                                         -->
+    <!-- ================================================================== -->
+    <section class="slide active w-full max-w-5xl flex-col items-center text-center gap-6 my-auto" data-slide="1">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-semibold tracking-wide">
+        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+        MODULE HTML5 • INTERACTION UTILISATEUR
+      </div>
+
+      <div class="space-y-3 max-w-3xl">
+        <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 dark:from-indigo-400 dark:via-blue-400 dark:to-violet-400 bg-clip-text text-transparent">
+          7. Les formulaires HTML5
+        </h2>
+        <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 font-medium">
+          Collecter les informations saisies par un utilisateur de manière claire, structurée et accessible.
+        </p>
+      </div>
+
+      <!-- Carte Objectif -->
+      <div class="theme-card border rounded-2xl p-5 sm:p-6 max-w-2xl w-full shadow-sm text-left flex items-start gap-4">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-sm uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
+            Objectif de la séance
+          </h3>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300">
+            Afficher un <strong>formulaire d'inscription simple</strong> en maîtrisant les <strong>7 balises essentielles</strong> du standard HTML5.
+          </p>
+        </div>
+      </div>
+
+      <!-- Badges visuels des 7 balises -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 max-w-3xl pt-1">
+        <span class="px-3.5 py-2 rounded-xl font-mono text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 shadow-xs">&lt;form&gt;</span>
+        <span class="px-3.5 py-2 rounded-xl font-mono text-sm font-semibold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-xs">&lt;label&gt;</span>
+        <span class="px-3.5 py-2 rounded-xl font-mono text-sm font-semibold bg-violet-50 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 shadow-xs">&lt;input&gt;</span>
+        <span class="px-3.5 py-2 rounded-xl font-mono text-sm font-semibold bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 shadow-xs">&lt;textarea&gt;</span>
+        <span class="px-3.5 py-2 rounded-xl font-mono text-sm font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 shadow-xs">&lt;select&gt;</span>
+        <span class="px-3.5 py-2 rounded-xl font-mono text-sm font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-xs">&lt;option&gt;</span>
+        <span class="px-3.5 py-2 rounded-xl font-mono text-sm font-semibold bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shadow-xs">&lt;button&gt;</span>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DIAPO 2 : STRUCTURE DE BASE (<form> et <label>)                    -->
+    <!-- ================================================================== -->
+    <section class="slide w-full max-w-5xl flex-col gap-5 my-auto" data-slide="2">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Diapositive 02</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-0.5">Structure de base : <code class="font-mono text-indigo-600 dark:text-indigo-400">&lt;form&gt;</code> et <code class="font-mono text-blue-600 dark:text-blue-400">&lt;label&gt;</code></h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <!-- Colonne gauche : Théorie & Code -->
+        <div class="flex flex-col gap-4">
+          <div class="theme-card border rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              Le conteneur <code class="font-mono text-sm bg-indigo-50 dark:bg-indigo-950 px-1.5 py-0.5 rounded text-indigo-600 dark:text-indigo-300">&lt;form&gt;</code>
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Il regroupe tous les champs à envoyer. Deux attributs clés définissent son comportement :
+            </p>
+            <ul class="text-sm space-y-1.5 text-slate-600 dark:text-slate-300">
+              <li><code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">action="/inscription"</code> : URL de destination des données.</li>
+              <li><code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">method="POST"</code> : Méthode d'envoi (<code>GET</code> dans l'URL ou <code>POST</code> sécurisé dans le corps de la requête).</li>
+            </ul>
+          </div>
+
+          <!-- Extrait de code -->
+          <div class="code-block rounded-2xl p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed shadow-inner">
+<pre><code><span class="hl-punc">&lt;</span><span class="hl-tag">form</span> <span class="hl-attr">action</span><span class="hl-punc">=</span><span class="hl-val">"/inscription"</span> <span class="hl-attr">method</span><span class="hl-punc">=</span><span class="hl-val">"POST"</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"prenom"</span><span class="hl-punc">&gt;</span>Prénom :<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"prenom"</span> <span class="hl-attr">name</span><span class="hl-punc">=</span><span class="hl-val">"prenom"</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"text"</span><span class="hl-punc">&gt;</span>
+<span class="hl-punc">&lt;/</span><span class="hl-tag">form&gt;</span></code></pre>
+          </div>
+        </div>
+
+        <!-- Colonne droite : Mini-démo interactive -->
+        <div class="theme-card border rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-base flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                L'association <code class="font-mono text-sm text-blue-600 dark:text-blue-400">for</code> ↔ <code class="font-mono text-sm text-blue-600 dark:text-blue-400">id</code>
+              </h3>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-semibold">
+                Testez !
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">
+              Cliquez directement sur l'étiquette (<strong>label</strong>) ci-dessous : le navigateur place automatiquement le curseur dans le champ lié. Essentiel pour l'<strong>accessibilité</strong> et le confort sur mobile.
+            </p>
+
+            <!-- Zone interactive -->
+            <div class="theme-subtle border rounded-xl p-4 space-y-3">
+              <label
+                for="demo-label-input"
+                id="demo-label-trigger"
+                class="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer hover:underline select-none"
+              >
+                <span>👉 Cliquez ici sur ce &lt;label for="demo-prenom"&gt;</span>
+              </label>
+              <input
+                id="demo-label-input"
+                type="text"
+                placeholder="Le curseur arrive ici automatiquement..."
+                class="w-full px-3.5 py-2.5 rounded-xl border theme-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Retour visuel dynamique -->
+          <div id="demo-label-feedback" class="text-xs font-medium px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 flex items-center gap-2 transition-all">
+            <span class="w-2 h-2 rounded-full bg-slate-400" id="demo-label-dot"></span>
+            <span id="demo-label-text">En attente d'un clic sur le label...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DIAPO 3 : LES CHAMPS DE SAISIE (<input>)                           -->
+    <!-- ================================================================== -->
+    <section class="slide w-full max-w-5xl flex-col gap-5 my-auto" data-slide="3">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Diapositive 03</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-0.5">Explorateur interactif : la balise <code class="font-mono text-violet-600 dark:text-violet-400">&lt;input&gt;</code></h2>
+      </div>
+
+      <!-- Boutons de sélection de type -->
+      <div class="flex flex-wrap gap-2" id="input-type-tabs" role="tablist">
+        <button type="button" data-type="text" class="input-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">type="text"</button>
+        <button type="button" data-type="email" class="input-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border theme-card hover:border-indigo-400 transition cursor-pointer">type="email"</button>
+        <button type="button" data-type="password" class="input-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border theme-card hover:border-indigo-400 transition cursor-pointer">type="password"</button>
+        <button type="button" data-type="date" class="input-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border theme-card hover:border-indigo-400 transition cursor-pointer">type="date"</button>
+        <button type="button" data-type="radio" class="input-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border theme-card hover:border-indigo-400 transition cursor-pointer">type="radio"</button>
+        <button type="button" data-type="checkbox" class="input-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border theme-card hover:border-indigo-400 transition cursor-pointer">type="checkbox"</button>
+      </div>
+
+      <!-- Contenu dynamique de l'explorateur -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <!-- Description + Code -->
+        <div class="theme-card border rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 id="explorer-title" class="font-bold text-lg mb-1">Champ texte simple</h3>
+            <p id="explorer-desc" class="text-sm text-slate-600 dark:text-slate-300">
+              Permet de saisir une courte chaîne de caractères sur une seule ligne (nom, prénom, pseudo).
+            </p>
+          </div>
+          <div class="code-block rounded-xl p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed">
+            <pre id="explorer-code"></pre>
+          </div>
+        </div>
+
+        <!-- Aperçu en direct -->
+        <div class="theme-card border rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Aperçu en direct</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-medium">Interactif</span>
+            </div>
+            <div id="explorer-preview" class="theme-subtle border rounded-xl p-5 min-h-[110px] flex flex-col justify-center">
+              <!-- Injecté par JS -->
+            </div>
+          </div>
+
+          <div class="text-xs font-mono px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 truncate">
+            Valeur actuelle : <span id="explorer-live-val" class="font-semibold text-indigo-600 dark:text-indigo-400">(vide)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DIAPO 4 : TEXTE LONG (<textarea>) ET LISTES (<select>/<option>)    -->
+    <!-- ================================================================== -->
+    <section class="slide w-full max-w-5xl flex-col gap-5 my-auto" data-slide="4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Diapositive 04</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-0.5">Texte long <code class="font-mono text-sky-600 dark:text-sky-400">&lt;textarea&gt;</code> &amp; Listes <code class="font-mono text-teal-600 dark:text-teal-400">&lt;select&gt;</code></h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Carte Textarea -->
+        <div class="theme-card border rounded-2xl p-5 flex flex-col gap-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base font-mono text-sky-600 dark:text-sky-400">&lt;textarea&gt;</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Texte multiligne</span>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">
+            Idéal pour les messages, commentaires ou biographies. Possède une balise ouvrante et fermante.
+          </p>
+          <div class="code-block rounded-xl p-3 text-xs overflow-x-auto">
+<pre><code><span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"bio"</span><span class="hl-punc">&gt;</span>Votre message :<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>
+<span class="hl-punc">&lt;</span><span class="hl-tag">textarea</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"bio"</span> <span class="hl-attr">rows</span><span class="hl-punc">=</span><span class="hl-val">"3"</span>
+  <span class="hl-attr">placeholder</span><span class="hl-punc">=</span><span class="hl-val">"Écrivez ici..."</span><span class="hl-punc">&gt;&lt;/</span><span class="hl-tag">textarea</span><span class="hl-punc">&gt;</span></code></pre>
+          </div>
+          <!-- Mini aperçu interactif -->
+          <div class="theme-subtle border rounded-xl p-3 space-y-1.5 mt-auto">
+            <div class="flex justify-between items-center text-xs">
+              <label for="demo-textarea" class="font-semibold">Aperçu interactif :</label>
+              <span id="demo-textarea-count" class="font-mono text-slate-500 dark:text-slate-400">0 caractère</span>
+            </div>
+            <textarea
+              id="demo-textarea"
+              rows="2"
+              placeholder="Tapez un message sur plusieurs lignes..."
+              class="w-full px-3 py-2 rounded-lg border theme-card text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Carte Select / Option -->
+        <div class="theme-card border rounded-2xl p-5 flex flex-col gap-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base font-mono text-teal-600 dark:text-teal-400">&lt;select&gt; + &lt;option&gt;</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Liste déroulante</span>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">
+            Propose un choix prédéfini et compact (spécialité, ville, pays) afin d'éviter les fautes de saisie.
+          </p>
+          <div class="code-block rounded-xl p-3 text-xs overflow-x-auto">
+<pre><code><span class="hl-punc">&lt;</span><span class="hl-tag">select</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"ville"</span> <span class="hl-attr">name</span><span class="hl-punc">=</span><span class="hl-val">"ville"</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">option</span> <span class="hl-attr">value</span><span class="hl-punc">=</span><span class="hl-val">"alger"</span><span class="hl-punc">&gt;</span>Alger<span class="hl-punc">&lt;/</span><span class="hl-tag">option</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">option</span> <span class="hl-attr">value</span><span class="hl-punc">=</span><span class="hl-val">"paris"</span><span class="hl-punc">&gt;</span>Paris<span class="hl-punc">&lt;/</span><span class="hl-tag">option</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">option</span> <span class="hl-attr">value</span><span class="hl-punc">=</span><span class="hl-val">"montreal"</span><span class="hl-punc">&gt;</span>Montréal<span class="hl-punc">&lt;/</span><span class="hl-tag">option</span><span class="hl-punc">&gt;</span>
+<span class="hl-punc">&lt;/</span><span class="hl-tag">select</span><span class="hl-punc">&gt;</span></code></pre>
+          </div>
+          <!-- Mini aperçu interactif -->
+          <div class="theme-subtle border rounded-xl p-3 space-y-2 mt-auto">
+            <label for="demo-select" class="text-xs font-semibold block">Choisissez une spécialité :</label>
+            <select
+              id="demo-select"
+              class="w-full px-3 py-2 rounded-lg border theme-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
+            >
+              <option value="dev-web">Développement Web</option>
+              <option value="cyber">Cybersécurité</option>
+              <option value="ia">Intelligence Artificielle</option>
+              <option value="ui-ux">Design UI / UX</option>
+            </select>
+            <p class="text-xs font-mono text-slate-500 dark:text-slate-400">
+              Attribut <code class="text-teal-600 dark:text-teal-400">value</code> sélectionné : <strong id="demo-select-val">dev-web</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DIAPO 5 : LES BOUTONS D'ACTION (<button>)                          -->
+    <!-- ================================================================== -->
+    <section class="slide w-full max-w-5xl flex-col gap-5 my-auto" data-slide="5">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Diapositive 05</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-0.5">Les boutons d'action : <code class="font-mono text-amber-600 dark:text-amber-400">&lt;button&gt;</code></h2>
+      </div>
+
+      <!-- Les 3 types de boutons -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="theme-card border rounded-2xl p-4 space-y-2">
+          <span class="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">type="submit"</span>
+          <h3 class="font-bold text-sm">Envoyer (par défaut)</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Valide les champs requis et transmet les données du formulaire au serveur.
+          </p>
+        </div>
+
+        <div class="theme-card border rounded-2xl p-4 space-y-2">
+          <span class="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300">type="reset"</span>
+          <h3 class="font-bold text-sm">Réinitialiser</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Remet instantanément tous les champs du formulaire à leur valeur initiale.
+          </p>
+        </div>
+
+        <div class="theme-card border rounded-2xl p-4 space-y-2">
+          <span class="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">type="button"</span>
+          <h3 class="font-bold text-sm">Action personnalisée</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Ne soumet pas le formulaire. Utilisé pour déclencher une action JavaScript.
+          </p>
+        </div>
+      </div>
+
+      <!-- Zone de test interactive -->
+      <div class="theme-card border rounded-2xl p-5 shadow-sm">
+        <form id="demo-buttons-form" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <label for="demo-btn-input" class="text-sm font-semibold shrink-0">Zone de test :</label>
+            <input
+              id="demo-btn-input"
+              type="text"
+              value="Texte initial"
+              placeholder="Modifiez ce texte puis testez les boutons..."
+              class="flex-1 px-3.5 py-2 rounded-xl border theme-subtle text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer shadow-xs">
+              Envoyer (submit)
+            </button>
+            <button type="reset" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-sm font-semibold transition cursor-pointer">
+              Réinitialiser (reset)
+            </button>
+            <button type="button" id="demo-custom-btn" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-sm font-semibold transition cursor-pointer">
+              Action JS (button)
+            </button>
+          </div>
+
+          <div id="demo-btn-log" class="text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl theme-subtle border text-slate-600 dark:text-slate-300">
+            Cliquez sur l'un des trois boutons pour observer son effet.
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DIAPO 6 : DÉMO COMPLÈTE — FORMULAIRE D'INSCRIPTION SIMPLE          -->
+    <!-- ================================================================== -->
+    <section class="slide w-full max-w-6xl flex-col gap-4 my-auto" data-slide="6">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Diapositive 06 • Mise en pratique</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-0.5">Démo complète : Formulaire d'inscription</h2>
+        </div>
+        <span class="text-xs font-medium px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+          Les 7 balises réunies
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <!-- Colonne gauche : Formulaire fonctionnel -->
+        <div class="theme-card border rounded-2xl p-5 shadow-sm">
+          <form id="full-demo-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-nom" class="block text-xs font-semibold mb-1">Nom complet *</label>
+                <input id="reg-nom" name="nom" type="text" required placeholder="Ex: Lina Benali" class="w-full px-3 py-2 rounded-xl border theme-subtle text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="reg-email" class="block text-xs font-semibold mb-1">Email *</label>
+                <input id="reg-email" name="email" type="email" required placeholder="lina@exemple.com" class="w-full px-3 py-2 rounded-xl border theme-subtle text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-pass" class="block text-xs font-semibold mb-1">Mot de passe *</label>
+                <input id="reg-pass" name="password" type="password" required minlength="4" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl border theme-subtle text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="reg-spec" class="block text-xs font-semibold mb-1">Spécialité</label>
+                <select id="reg-spec" name="specialite" class="w-full px-3 py-2 rounded-xl border theme-subtle text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                  <option value="Développement Web">Développement Web</option>
+                  <option value="Data & IA">Data &amp; IA</option>
+                  <option value="Cybersécurité">Cybersécurité</option>
+                  <option value="Design UI/UX">Design UI/UX</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="reg-bio" class="block text-xs font-semibold mb-1">Bio courte</label>
+              <textarea id="reg-bio" name="bio" rows="2" placeholder="Présentez-vous en quelques mots..." class="w-full px-3 py-2 rounded-xl border theme-subtle text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+            </div>
+
+            <div class="flex items-center gap-2.5 pt-1">
+              <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer shadow-xs">
+                S'inscrire
+              </button>
+              <button type="reset" class="py-2.5 px-4 rounded-xl theme-subtle border hover:border-rose-400 text-sm font-semibold transition cursor-pointer">
+                Réinitialiser
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Colonne droite : Onglets Code HTML / Résultat soumis -->
+        <div class="theme-card border rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2 border-b pb-2.5" style="border-color: var(--border-color);">
+            <div class="flex gap-1.5">
+              <button type="button" id="tab-btn-code" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer">
+                Code HTML
+              </button>
+              <button type="button" id="tab-btn-result" class="px-3 py-1.5 rounded-lg text-xs font-semibold theme-subtle hover:border-indigo-400 border transition cursor-pointer">
+                Résultat soumis
+              </button>
+            </div>
+            <button type="button" id="btn-copy-code" class="text-xs font-medium px-2.5 py-1 rounded-lg theme-subtle border hover:border-indigo-400 transition cursor-pointer">
+              Copier
+            </button>
+          </div>
+
+          <!-- Panneau Code HTML -->
+          <div id="panel-code" class="code-block rounded-xl p-3.5 text-[11px] sm:text-xs overflow-auto max-h-[260px] leading-relaxed flex-1">
+<pre id="full-code-source"><code><span class="hl-punc">&lt;</span><span class="hl-tag">form</span> <span class="hl-attr">action</span><span class="hl-punc">=</span><span class="hl-val">"/inscription"</span> <span class="hl-attr">method</span><span class="hl-punc">=</span><span class="hl-val">"POST"</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"nom"</span><span class="hl-punc">&gt;</span>Nom complet<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"nom"</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"text"</span> <span class="hl-attr">required</span><span class="hl-punc">&gt;</span>
+
+  <span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"email"</span><span class="hl-punc">&gt;</span>Email<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"email"</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"email"</span> <span class="hl-attr">required</span><span class="hl-punc">&gt;</span>
+
+  <span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"pass"</span><span class="hl-punc">&gt;</span>Mot de passe<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"pass"</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"password"</span> <span class="hl-attr">required</span><span class="hl-punc">&gt;</span>
+
+  <span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"spec"</span><span class="hl-punc">&gt;</span>Spécialité<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">select</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"spec"</span><span class="hl-punc">&gt;</span>
+    <span class="hl-punc">&lt;</span><span class="hl-tag">option</span><span class="hl-punc">&gt;</span>Développement Web<span class="hl-punc">&lt;/</span><span class="hl-tag">option</span><span class="hl-punc">&gt;</span>
+    <span class="hl-punc">&lt;</span><span class="hl-tag">option</span><span class="hl-punc">&gt;</span>Data &amp; IA<span class="hl-punc">&lt;/</span><span class="hl-tag">option</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;/</span><span class="hl-tag">select</span><span class="hl-punc">&gt;</span>
+
+  <span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"bio"</span><span class="hl-punc">&gt;</span>Bio<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">textarea</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"bio"</span> <span class="hl-attr">rows</span><span class="hl-punc">=</span><span class="hl-val">"2"</span><span class="hl-punc">&gt;&lt;/</span><span class="hl-tag">textarea</span><span class="hl-punc">&gt;</span>
+
+  <span class="hl-punc">&lt;</span><span class="hl-tag">button</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"submit"</span><span class="hl-punc">&gt;</span>S'inscrire<span class="hl-punc">&lt;/</span><span class="hl-tag">button</span><span class="hl-punc">&gt;</span>
+  <span class="hl-punc">&lt;</span><span class="hl-tag">button</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"reset"</span><span class="hl-punc">&gt;</span>Réinitialiser<span class="hl-punc">&lt;/</span><span class="hl-tag">button</span><span class="hl-punc">&gt;</span>
+<span class="hl-punc">&lt;/</span><span class="hl-tag">form&gt;</span></code></pre>
+          </div>
+
+          <!-- Panneau Résultat soumis -->
+          <div id="panel-result" class="hidden flex-1 flex-col justify-center theme-subtle border rounded-xl p-4 text-sm">
+            <div id="result-placeholder" class="text-center text-slate-500 dark:text-slate-400 space-y-1">
+              <p class="font-semibold">Aucune donnée soumise pour le moment</p>
+              <p class="text-xs">Remplissez le formulaire à gauche et cliquez sur « S'inscrire ».</p>
+            </div>
+            <div id="result-data" class="hidden space-y-2">
+              <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider">
+                <span>✔ Données reçues avec succès</span>
+              </div>
+              <dl id="result-list" class="grid grid-cols-1 gap-1.5 text-xs sm:text-sm"></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DIAPO 7 : SYNTHÈSE & MINI-QUIZ INTERACTIF                          -->
+    <!-- ================================================================== -->
+    <section class="slide w-full max-w-5xl flex-col gap-5 my-auto" data-slide="7">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Diapositive 07 • Conclusion</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-0.5">Synthèse &amp; Mini-Quiz</h2>
+      </div>
+
+      <!-- Récapitulatif compact des 7 balises -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center">
+        <div class="theme-card border rounded-xl p-2"><code class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">&lt;form&gt;</code><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Conteneur</p></div>
+        <div class="theme-card border rounded-xl p-2"><code class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">&lt;label&gt;</code><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Étiquette</p></div>
+        <div class="theme-card border rounded-xl p-2"><code class="font-mono text-xs font-bold text-violet-600 dark:text-violet-400">&lt;input&gt;</code><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Saisie variée</p></div>
+        <div class="theme-card border rounded-xl p-2"><code class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">&lt;textarea&gt;</code><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Texte long</p></div>
+        <div class="theme-card border rounded-xl p-2"><code class="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">&lt;select&gt;</code><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Liste</p></div>
+        <div class="theme-card border rounded-xl p-2"><code class="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">&lt;option&gt;</code><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Choix</p></div>
+        <div class="theme-card border rounded-xl p-2 col-span-2 sm:col-span-1"><code class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">&lt;button&gt;</code><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Action</p></div>
+      </div>
+
+      <!-- Zone Quiz Interactif -->
+      <div class="theme-card border rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <span id="quiz-progress" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Question 1 / 3
+          </span>
+          <span id="quiz-score-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full theme-subtle border">
+            Score : 0 / 3
+          </span>
+        </div>
+
+        <!-- Question active -->
+        <div id="quiz-question-box" class="space-y-4">
+          <h3 id="quiz-question-text" class="text-base sm:text-lg font-bold"></h3>
+          <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          <div id="quiz-feedback" class="hidden text-xs sm:text-sm px-4 py-3 rounded-xl border"></div>
+          <div class="flex justify-end">
+            <button type="button" id="quiz-next-btn" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+              Question suivante →
+            </button>
+          </div>
+        </div>
+
+        <!-- Écran final du Quiz -->
+        <div id="quiz-final-box" class="hidden text-center py-4 space-y-3">
+          <div class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400" id="quiz-final-score">3 / 3</div>
+          <p id="quiz-final-msg" class="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300"></p>
+          <button type="button" id="quiz-restart-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+            Recommencer le quiz
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BARRE DE NAVIGATION INFÉRIEURE ==================== -->
+  <footer class="theme-card border-t px-4 sm:px-6 py-3 shrink-0 z-20">
+    <!-- Barre de progression fine -->
+    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300" style="width: 14.28%;"></div>
+    </div>
+
+    <div class="flex items-center justify-between gap-4">
+      <!-- Bouton Précédent -->
+      <button
+        id="btn-prev"
+        type="button"
+        class="px-3.5 py-2 rounded-xl theme-subtle border hover:border-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
+      >
+        <span>←</span>
+        <span>Précédent</span>
+      </button>
+
+      <!-- Indicateur de diapositive + raccourci clavier -->
+      <div class="flex items-center gap-3">
+        <span id="slide-counter" class="text-xs sm:text-sm font-bold font-mono px-3 py-1 rounded-lg theme-subtle border">
+          1 / 7
+        </span>
+        <span class="hidden md:inline text-xs text-slate-400">
+          Utilisez les flèches ← → du clavier
+        </span>
+      </div>
+
+      <!-- Bouton Suivant -->
+      <button
+        id="btn-next"
+        type="button"
+        class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+      >
+        <span>Suivant</span>
+        <span>→</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         1. NAVIGATION ENTRE LES 7 DIAPOSITIVES
+         --------------------------------------------------------------- */
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentSlide = 0;
+
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const slideCounter = document.getElementById('slide-counter');
+      const progressBar = document.getElementById('progress-bar');
+
+      function updateSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        currentSlide = index;
+
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === currentSlide);
+        });
+
+        slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+        btnPrev.disabled = currentSlide === 0;
+        btnNext.disabled = currentSlide === totalSlides - 1;
+      }
+
+      btnPrev.addEventListener('click', () => updateSlide(currentSlide - 1));
+      btnNext.addEventListener('click', () => updateSlide(currentSlide + 1));
+
+      // Support clavier (flèches Gauche/Droite) sans bloquer la saisie dans les champs
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+        if (e.key === 'ArrowRight') {
+          updateSlide(currentSlide + 1);
+        } else if (e.key === 'ArrowLeft') {
+          updateSlide(currentSlide - 1);
+        }
+      });
+
+      updateSlide(0);
+
+      /* ---------------------------------------------------------------
+         2. MODE CLAIR / MODE SOMBRE
+         --------------------------------------------------------------- */
+      const htmlEl = document.documentElement;
+      const btnTheme = document.getElementById('btn-theme');
+      const iconSun = document.getElementById('icon-sun');
+      const iconMoon = document.getElementById('icon-moon');
+      const themeLabel = document.getElementById('theme-label');
+
+      function setTheme(isDark) {
+        htmlEl.classList.toggle('dark', isDark);
+        htmlEl.classList.toggle('light', !isDark);
+        iconSun.classList.toggle('hidden', !isDark);
+        iconMoon.classList.toggle('hidden', isDark);
+        themeLabel.textContent = isDark ? 'Clair' : 'Sombre';
+      }
+
+      btnTheme.addEventListener('click', () => {
+        setTheme(!htmlEl.classList.contains('dark'));
+      });
+
+      /* ---------------------------------------------------------------
+         3. PLEIN ÉCRAN (API FULLSCREEN)
+         --------------------------------------------------------------- */
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const iconFsEnter = document.getElementById('icon-fs-enter');
+      const iconFsExit = document.getElementById('icon-fs-exit');
+      const fsLabel = document.getElementById('fs-label');
+
+      function updateFullscreenUI() {
+        const isFs = Boolean(document.fullscreenElement);
+        iconFsEnter.classList.toggle('hidden', isFs);
+        iconFsExit.classList.toggle('hidden', !isFs);
+        fsLabel.textContent = isFs ? 'Quitter' : 'Plein écran';
+      }
+
+      btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (err) {
+          // Gestion silencieuse si bloqué par un iFrame
+          console.warn('Plein écran non disponible dans ce contexte.', err);
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenUI);
+
+      /* ---------------------------------------------------------------
+         4. DIAPO 2 : MINI-DÉMO <label> ↔ <input>
+         --------------------------------------------------------------- */
+      const demoLabelTrigger = document.getElementById('demo-label-trigger');
+      const demoLabelInput = document.getElementById('demo-label-input');
+      const demoLabelDot = document.getElementById('demo-label-dot');
+      const demoLabelText = document.getElementById('demo-label-text');
+
+      demoLabelTrigger.addEventListener('click', () => {
+        demoLabelDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        demoLabelText.textContent = 'Focus activé automatiquement via le <label for="..."> !';
+      });
+
+      demoLabelInput.addEventListener('focus', () => {
+        demoLabelDot.className = 'w-2 h-2 rounded-full bg-indigo-500';
+      });
+
+      /* ---------------------------------------------------------------
+         5. DIAPO 3 : EXPLORATEUR INTERACTIF <input>
+         --------------------------------------------------------------- */
+      const inputTypesData = {
+        text: {
+          title: 'Champ texte simple (type="text")',
+          desc: 'Permet de saisir une courte chaîne de caractères sur une seule ligne (nom, prénom, pseudo).',
+          code: `<span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"nom"</span><span class="hl-punc">&gt;</span>Nom :<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>\n<span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"nom"</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"text"</span> <span class="hl-attr">placeholder</span><span class="hl-punc">=</span><span class="hl-val">"Ex: Karim"</span><span class="hl-punc">&gt;</span>`,
+          render: () => `<label class="text-xs font-semibold mb-1.5 block">Nom :</label><input id="exp-ctrl" type="text" placeholder="Tapez un texte..." class="w-full px-3 py-2 rounded-lg border theme-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">`
+        },
+        email: {
+          title: 'Adresse électronique (type="email")',
+          desc: 'Vérifie automatiquement le format d\'une adresse e-mail (@) et affiche le clavier adapté sur mobile.',
+          code: `<span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"mail"</span><span class="hl-punc">&gt;</span>Email :<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>\n<span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"mail"</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"email"</span> <span class="hl-attr">placeholder</span><span class="hl-punc">=</span><span class="hl-val">"nom@domaine.com"</span><span class="hl-punc">&gt;</span>`,
+          render: () => `<label class="text-xs font-semibold mb-1.5 block">Email :</label><input id="exp-ctrl" type="email" placeholder="nom@exemple.com" class="w-full px-3 py-2 rounded-lg border theme-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">`
+        },
+        password: {
+          title: 'Mot de passe (type="password")',
+          desc: 'Masque les caractères saisis par des points pour préserver la confidentialité à l\'écran.',
+          code: `<span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"mdp"</span><span class="hl-punc">&gt;</span>Mot de passe :<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>\n<span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"mdp"</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"password"</span><span class="hl-punc">&gt;</span>`,
+          render: () => `<label class="text-xs font-semibold mb-1.5 block">Mot de passe :</label><input id="exp-ctrl" type="password" placeholder="••••••••" class="w-full px-3 py-2 rounded-lg border theme-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">`
+        },
+        date: {
+          title: 'Sélecteur de date (type="date")',
+          desc: 'Affiche un calendrier natif permettant de choisir facilement un jour, un mois et une année.',
+          code: `<span class="hl-punc">&lt;</span><span class="hl-tag">label</span> <span class="hl-attr">for</span><span class="hl-punc">=</span><span class="hl-val">"naiss"</span><span class="hl-punc">&gt;</span>Date de naissance :<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>\n<span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">id</span><span class="hl-punc">=</span><span class="hl-val">"naiss"</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"date"</span><span class="hl-punc">&gt;</span>`,
+          render: () => `<label class="text-xs font-semibold mb-1.5 block">Date de naissance :</label><input id="exp-ctrl" type="date" class="w-full px-3 py-2 rounded-lg border theme-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">`
+        },
+        radio: {
+          title: 'Boutons radio (type="radio")',
+          desc: 'Permet de sélectionner UNE seule option parmi un groupe partageant le même attribut name.',
+          code: `<span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"radio"</span> <span class="hl-attr">name</span><span class="hl-punc">=</span><span class="hl-val">"niveau"</span> <span class="hl-attr">value</span><span class="hl-punc">=</span><span class="hl-val">"debutant"</span><span class="hl-punc">&gt;</span> Débutant\n<span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"radio"</span> <span class="hl-attr">name</span><span class="hl-punc">=</span><span class="hl-val">"niveau"</span> <span class="hl-attr">value</span><span class="hl-punc">=</span><span class="hl-val">"avance"</span><span class="hl-punc">&gt;</span> Avancé`,
+          render: () => `
+            <div class="flex flex-wrap gap-4 text-sm">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="exp-radio" value="Débutant" class="accent-indigo-600" checked> Débutant</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="exp-radio" value="Intermédiaire" class="accent-indigo-600"> Intermédiaire</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="exp-radio" value="Avancé" class="accent-indigo-600"> Avancé</label>
+            </div>`
+        },
+        checkbox: {
+          title: 'Case à cocher (type="checkbox")',
+          desc: 'Permet d\'activer ou désactiver une option (ex: accepter les conditions d\'utilisation).',
+          code: `<span class="hl-punc">&lt;</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>\n  <span class="hl-punc">&lt;</span><span class="hl-tag">input</span> <span class="hl-attr">type</span><span class="hl-punc">=</span><span class="hl-val">"checkbox"</span> <span class="hl-attr">name</span><span class="hl-punc">=</span><span class="hl-val">"cgu"</span><span class="hl-punc">&gt;</span> J'accepte les conditions\n<span class="hl-punc">&lt;/</span><span class="hl-tag">label</span><span class="hl-punc">&gt;</span>`,
+          render: () => `
+            <label class="inline-flex items-center gap-2.5 text-sm cursor-pointer">
+              <input id="exp-ctrl" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded">
+              <span>J'accepte les conditions d'utilisation</span>
+            </label>`
+        }
+      };
+
+      const expTitle = document.getElementById('explorer-title');
+      const expDesc = document.getElementById('explorer-desc');
+      const expCode = document.getElementById('explorer-code');
+      const expPreview = document.getElementById('explorer-preview');
+      const expLiveVal = document.getElementById('explorer-live-val');
+      const inputTabs = document.querySelectorAll('.input-tab');
+
+      function loadInputType(type) {
+        const data = inputTypesData[type];
+        if (!data) return;
+
+        // Mise à jour style onglets
+        inputTabs.forEach((btn) => {
+          const isActive = btn.dataset.type === type;
+          btn.className = isActive
+            ? 'input-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600'
+            : 'input-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-mono font-semibold border theme-card hover:border-indigo-400 transition cursor-pointer';
+        });
+
+        expTitle.textContent = data.title;
+        expDesc.textContent = data.desc;
+        expCode.innerHTML = data.code;
+        expPreview.innerHTML = data.render();
+
+        // Écouteurs pour afficher la valeur en direct
+        if (type === 'radio') {
+          expLiveVal.textContent = 'Débutant';
+          expPreview.querySelectorAll('input[type="radio"]').forEach((r) => {
+            r.addEventListener('change', (e) => {
+              expLiveVal.textContent = e.target.value;
+            });
+          });
+        } else if (type === 'checkbox') {
+          expLiveVal.textContent = 'false (non cochée)';
+          const cb = document.getElementById('exp-ctrl');
+          cb.addEventListener('change', (e) => {
+            expLiveVal.textContent = e.target.checked ? 'true (cochée)' : 'false (non cochée)';
+          });
+        } else {
+          expLiveVal.textContent = '(vide)';
+          const ctrl = document.getElementById('exp-ctrl');
+          ctrl.addEventListener('input', (e) => {
+            expLiveVal.textContent = e.target.value || '(vide)';
+          });
+        }
+      }
+
+      inputTabs.forEach((btn) => {
+        btn.addEventListener('click', () => loadInputType(btn.dataset.type));
+      });
+      loadInputType('text');
+
+      /* ---------------------------------------------------------------
+         6. DIAPO 4 : TEXTAREA & SELECT
+         --------------------------------------------------------------- */
+      const demoTextarea = document.getElementById('demo-textarea');
+      const demoTextareaCount = document.getElementById('demo-textarea-count');
+      demoTextarea.addEventListener('input', () => {
+        const len = demoTextarea.value.length;
+        demoTextareaCount.textContent = `${len} caractère${len > 1 ? 's' : ''}`;
+      });
+
+      const demoSelect = document.getElementById('demo-select');
+      const demoSelectVal = document.getElementById('demo-select-val');
+      demoSelect.addEventListener('change', () => {
+        demoSelectVal.textContent = demoSelect.value;
+      });
+
+      /* ---------------------------------------------------------------
+         7. DIAPO 5 : LES 3 BOUTONS D'ACTION
+         --------------------------------------------------------------- */
+      const demoButtonsForm = document.getElementById('demo-buttons-form');
+      const demoBtnInput = document.getElementById('demo-btn-input');
+      const demoCustomBtn = document.getElementById('demo-custom-btn');
+      const demoBtnLog = document.getElementById('demo-btn-log');
+
+      demoButtonsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        demoBtnLog.innerHTML = `<span class="text-indigo-600 dark:text-indigo-400 font-bold">type="submit" :</span> Formulaire soumis avec la valeur <strong>"${demoBtnInput.value}"</strong>.`;
+      });
+
+      demoButtonsForm.addEventListener('reset', () => {
+        setTimeout(() => {
+          demoBtnLog.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-bold">type="reset" :</span> Le champ a été réinitialisé à sa valeur par défaut.`;
+        }, 0);
+      });
+
+      demoCustomBtn.addEventListener('click', () => {
+        demoBtnLog.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-bold">type="button" :</span> Action JavaScript déclenchée sans soumettre le formulaire !`;
+      });
+
+      /* ---------------------------------------------------------------
+         8. DIAPO 6 : DÉMO COMPLÈTE (ONGLETS, COPIE, SOUMISSION)
+         --------------------------------------------------------------- */
+      const fullDemoForm = document.getElementById('full-demo-form');
+      const tabBtnCode = document.getElementById('tab-btn-code');
+      const tabBtnResult = document.getElementById('tab-btn-result');
+      const panelCode = document.getElementById('panel-code');
+      const panelResult = document.getElementById('panel-result');
+      const resultPlaceholder = document.getElementById('result-placeholder');
+      const resultData = document.getElementById('result-data');
+      const resultList = document.getElementById('result-list');
+      const btnCopyCode = document.getElementById('btn-copy-code');
+
+      function switchDemoTab(tab) {
+        const isCode = tab === 'code';
+        panelCode.classList.toggle('hidden', !isCode);
+        panelResult.classList.toggle('hidden', isCode);
+        panelResult.classList.toggle('flex', !isCode);
+
+        tabBtnCode.className = isCode
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold theme-subtle hover:border-indigo-400 border transition cursor-pointer';
+
+        tabBtnResult.className = !isCode
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold theme-subtle hover:border-indigo-400 border transition cursor-pointer';
+      }
+
+      tabBtnCode.addEventListener('click', () => switchDemoTab('code'));
+      tabBtnResult.addEventListener('click', () => switchDemoTab('result'));
+
+      fullDemoForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(fullDemoForm);
+        const entries = [
+          { label: 'Nom complet', value: formData.get('nom') },
+          { label: 'Email', value: formData.get('email') },
+          { label: 'Mot de passe', value: '•'.repeat(String(formData.get('password')).length) },
+          { label: 'Spécialité', value: formData.get('specialite') },
+          { label: 'Bio', value: formData.get('bio') || '(Non renseignée)' }
+        ];
+
+        resultList.innerHTML = entries.map((item) => `
+          <div class="flex justify-between gap-3 py-1.5 border-b last:border-0" style="border-color: var(--border-color);">
+            <dt class="font-semibold text-slate-500 dark:text-slate-400 shrink-0">${item.label}</dt>
+            <dd class="font-mono text-right truncate">${escapeHtml(String(item.value))}</dd>
+          </div>
+        `).join('');
+
+        resultPlaceholder.classList.add('hidden');
+        resultData.classList.remove('hidden');
+        switchDemoTab('result');
+      });
+
+      fullDemoForm.addEventListener('reset', () => {
+        resultPlaceholder.classList.remove('hidden');
+        resultData.classList.add('hidden');
+      });
+
+      // Copie dans le presse-papiers compatible iFrame
+      btnCopyCode.addEventListener('click', () => {
+        const text = document.getElementById('full-code-source').innerText;
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          btnCopyCode.textContent = 'Copié ✔';
+          setTimeout(() => (btnCopyCode.textContent = 'Copier'), 1800);
+        } catch (err) {
+          btnCopyCode.textContent = 'Erreur';
+        }
+        document.body.removeChild(temp);
+      });
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ---------------------------------------------------------------
+         9. DIAPO 7 : MINI-QUIZ INTERACTIF (3 QUESTIONS)
+         --------------------------------------------------------------- */
+      const quizData = [
+        {
+          question: '1. Quel attribut permet de relier un <label> à un champ <input> spécifique ?',
+          options: ['name', 'for (associé à id)', 'target'],
+          correct: 1,
+          explanation: 'L\'attribut for du <label> doit correspondre exactement à l\'attribut id du champ lié.'
+        },
+        {
+          question: '2. Quelle balise utiliser pour permettre la saisie d\'un texte sur plusieurs lignes ?',
+          options: ['<input type="long">', '<select>', '<textarea>'],
+          correct: 2,
+          explanation: 'La balise <textarea> est dédiée aux zones de texte multilignes (messages, commentaires).'
+        },
+        {
+          question: '3. Dans un <form>, quel est le type par défaut d\'un <button> si l\'attribut type est omis ?',
+          options: ['submit', 'reset', 'button'],
+          correct: 0,
+          explanation: 'Par défaut, un <button> dans un formulaire agit comme type="submit" et soumet les données.'
+        }
+      ];
+
+      let quizIdx = 0;
+      let quizScore = 0;
+      let quizAnswered = false;
+
+      const quizProgress = document.getElementById('quiz-progress');
+      const quizScoreBadge = document.getElementById('quiz-score-badge');
+      const quizQuestionBox = document.getElementById('quiz-question-box');
+      const quizQuestionText = document.getElementById('quiz-question-text');
+      const quizOptions = document.getElementById('quiz-options');
+      const quizFeedback = document.getElementById('quiz-feedback');
+      const quizNextBtn = document.getElementById('quiz-next-btn');
+      const quizFinalBox = document.getElementById('quiz-final-box');
+      const quizFinalScore = document.getElementById('quiz-final-score');
+      const quizFinalMsg = document.getElementById('quiz-final-msg');
+      const quizRestartBtn = document.getElementById('quiz-restart-btn');
+
+      function renderQuizQuestion() {
+        quizAnswered = false;
+        const q = quizData[quizIdx];
+        quizProgress.textContent = `Question ${quizIdx + 1} / ${quizData.length}`;
+        quizScoreBadge.textContent = `Score : ${quizScore} / ${quizData.length}`;
+        quizQuestionText.textContent = q.question;
+        quizFeedback.classList.add('hidden');
+        quizNextBtn.classList.add('hidden');
+
+        quizOptions.innerHTML = '';
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = opt;
+          btn.className = 'p-3 rounded-xl border theme-subtle hover:border-indigo-500 text-sm font-semibold text-left transition cursor-pointer';
+          btn.addEventListener('click', () => handleQuizAnswer(i, btn));
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      function handleQuizAnswer(selectedIdx, clickedBtn) {
+        if (quizAnswered) return;
+        quizAnswered = true;
+
+        const q = quizData[quizIdx];
+        const isCorrect = selectedIdx === q.correct;
+        if (isCorrect) quizScore++;
+
+        quizScoreBadge.textContent = `Score : ${quizScore} / ${quizData.length}`;
+
+        Array.from(quizOptions.children).forEach((btn, i) => {
+          btn.disabled = true;
+          btn.classList.remove('cursor-pointer', 'hover:border-indigo-500');
+          if (i === q.correct) {
+            btn.className = 'p-3 rounded-xl border text-sm font-semibold text-left bg-emerald-100 dark:bg-emerald-900/40 border-emerald-500 text-emerald-800 dark:text-emerald-200';
+          } else if (i === selectedIdx && !isCorrect) {
+            btn.className = 'p-3 rounded-xl border text-sm font-semibold text-left bg-rose-100 dark:bg-rose-900/40 border-rose-500 text-rose-800 dark:text-rose-200';
+          }
+        });
+
+        quizFeedback.className = isCorrect
+          ? 'text-xs sm:text-sm px-4 py-3 rounded-xl border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+          : 'text-xs sm:text-sm px-4 py-3 rounded-xl border bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200';
+        quizFeedback.innerHTML = `<strong>${isCorrect ? 'Bonne réponse !' : 'Pas tout à fait.'}</strong> ${q.explanation}`;
+        quizFeedback.classList.remove('hidden');
+
+        quizNextBtn.textContent = quizIdx < quizData.length - 1 ? 'Question suivante →' : 'Voir le résultat';
+        quizNextBtn.classList.remove('hidden');
+      }
+
+      quizNextBtn.addEventListener('click', () => {
+        if (quizIdx < quizData.length - 1) {
+          quizIdx++;
+          renderQuizQuestion();
+        } else {
+          quizQuestionBox.classList.add('hidden');
+          quizFinalBox.classList.remove('hidden');
+          quizFinalScore.textContent = `${quizScore} / ${quizData.length}`;
+          quizFinalMsg.textContent = quizScore === quizData.length
+            ? 'Excellent ! Vous maîtrisez les bases des formulaires HTML5.'
+            : 'Bien joué ! N\'hésitez pas à revoir les diapositives précédentes pour un sans-faute.';
+        }
+      });
+
+      quizRestartBtn.addEventListener('click', () => {
+        quizIdx = 0;
+        quizScore = 0;
+        quizFinalBox.classList.add('hidden');
+        quizQuestionBox.classList.remove('hidden');
+        renderQuizQuestion();
+      });
+
+      renderQuizQuestion();
+    })();
+  </script>
+</body>
+</html>
