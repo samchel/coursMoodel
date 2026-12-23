@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours 3 — Les liens hypertextes HTML5</title>
+<style>
+:root{
+  --bg:#f3f6fc;--panel:#ffffff;--text:#17233d;--muted:#61708b;
+  --accent:#2563eb;--accent2:#0ea5e9;--border:#dce5f2;
+  --code:#101b31;--codeText:#e8f0ff;--shadow:0 18px 50px rgba(31,55,99,.12);
+}
+body.dark{
+  --bg:#0b1220;--panel:#131f33;--text:#edf3ff;--muted:#a7b5cc;
+  --accent:#7aa7ff;--accent2:#38bdf8;--border:#2a3a55;
+  --code:#070d18;--codeText:#e8f0ff;--shadow:0 18px 50px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;transition:.25s}
+button{font:inherit;cursor:pointer}
+.topbar{height:64px;padding:0 4vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--panel)}
+.brand{font-weight:800;letter-spacing:.2px}.brand span{color:var(--accent)}
+.actions{display:flex;gap:10px}
+.action{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:9px 13px;border-radius:12px;font-weight:650}
+.action:hover,.navbtn:hover{border-color:var(--accent);transform:translateY(-1px)}
+main{min-height:calc(100vh - 130px);display:grid;place-items:center;padding:28px 4vw}
+.deck{width:min(1050px,100%);min-height:590px;background:var(--panel);border:1px solid var(--border);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.slide{display:none;padding:clamp(25px,5vw,58px);flex:1;animation:appear .25s ease}
+.slide.active{display:block}
+@keyframes appear{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:1.6px;font-weight:800;color:var(--accent);margin-bottom:18px}
+h1{font-size:clamp(2.2rem,5vw,4.3rem);line-height:1.05;margin:0 0 22px;letter-spacing:-1.8px}
+h2{font-size:clamp(1.7rem,3.5vw,2.6rem);margin:0 0 18px;letter-spacing:-.8px}
+p{font-size:1.08rem;line-height:1.7;color:var(--muted)}
+.lead{font-size:1.25rem;max-width:760px}
+.pill{display:inline-block;padding:8px 13px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:750;margin:5px 5px 0 0}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero-art{background:linear-gradient(140deg,#dbeafe,#e0f2fe);border-radius:22px;padding:28px;color:#16366e;min-height:270px;display:grid;place-items:center}
+body.dark .hero-art{background:linear-gradient(140deg,#1c355b,#12364a);color:#eaf4ff}
+.link-symbol{font-size:6rem;line-height:1}
+.browser{width:100%;background:#fff;border-radius:13px;box-shadow:0 12px 25px #17406b22;overflow:hidden;color:#1c2b46}
+.browser-head{height:30px;background:#e9eef8;display:flex;align-items:center;gap:6px;padding:0 12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#f87171}.dot:nth-child(2){background:#fbbf24}.dot:nth-child(3){background:#34d399}
+.browser-body{padding:20px}.browser-body a{color:#2563eb;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.info{padding:20px;border:1px solid var(--border);border-radius:17px;background:color-mix(in srgb,var(--panel) 90%,var(--bg))}
+.info h3{margin:0 0 8px;font-size:1.08rem}.info p{font-size:.98rem;margin:0}
+.code{background:var(--code);color:var(--codeText);border-radius:16px;padding:20px 22px;font: .98rem/1.8 Consolas,monospace;overflow:auto;margin:20px 0}
+.tag{color:#7dd3fc}.attr{color:#fbbf24}.value{color:#86efac}.comment{color:#94a3b8}
+.example{border:1px solid var(--border);border-radius:18px;padding:20px;margin-top:18px}
+.example a{color:var(--accent);font-weight:750}
+.example button{background:var(--accent);color:white;border:0;border-radius:10px;padding:10px 14px;margin-top:12px}
+.quiz{margin-top:18px;border:1px solid var(--border);border-radius:18px;padding:20px}
+.quiz-options{display:grid;gap:9px;margin-top:14px}
+.quiz-options button{text-align:left;padding:12px 15px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text)}
+.quiz-options button:hover{border-color:var(--accent)}
+.feedback{min-height:26px;font-weight:700;margin-top:12px;color:var(--accent)}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 26px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--panel) 90%,var(--bg))}
+.progress-wrap{flex:1;height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin:0 12px}
+.progress{height:100%;width:20%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.2s}
+.navbtn{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:10px 16px;border-radius:12px;font-weight:750}
+.navbtn.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.counter{font-size:.88rem;color:var(--muted);white-space:nowrap}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero-art{min-height:180px}.grid2{grid-template-columns:1fr}.deck{min-height:650px}.topbar{padding:0 16px}.brand{font-size:.9rem}.action{padding:8px 10px}.footer{padding:14px;gap:8px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">HTML5 <span>· Cours 3</span></div>
+  <div class="actions">
+    <button class="action" id="themeBtn" type="button" aria-label="Changer le thème">☾ Mode sombre</button>
+    <button class="action" id="fullBtn" type="button">⛶ Plein écran</button>
+  </div>
+</header>
+<main>
+<section class="deck" aria-label="Présentation interactive : les liens hypertextes">
+  <article class="slide active">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Élément 1 · Les liens hypertextes</div>
+        <h1>Relier les pages du Web</h1>
+        <p class="lead">Un lien hypertexte permet de passer d'une page à une autre, d'ouvrir un document ou de contacter une personne.</p>
+        <span class="pill">Navigation</span><span class="pill">HTML5</span><span class="pill">Attribut href</span>
+      </div>
+      <div class="hero-art">
+        <div class="browser">
+          <div class="browser-head"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+          <div class="browser-body">
+            <strong>Ma page Web</strong>
+            <p style="color:#64748b;font-size:.9rem">Bienvenue sur mon site !</p>
+            <a href="#demo" onclick="return false">Découvrir la suite →</a>
+          </div>
+        </div>
+        <div class="link-symbol">🔗</div>
+      </div>
+    </div>
+  </article>
+
+  <article class="slide">
+    <div class="eyebrow">01 · Comprendre</div>
+    <h2>Qu'est-ce qu'un lien hypertexte ?</h2>
+    <p>Un lien est un élément cliquable (texte ou image) qui dirige l'utilisateur vers une destination.</p>
+    <div class="grid2">
+      <div class="info"><h3>🌍 Lien externe</h3><p>Ouvre une page située sur un autre site Web.</p></div>
+      <div class="info"><h3>📄 Lien interne</h3><p>Dirige vers une autre page ou une section du même site.</p></div>
+      <div class="info"><h3>✉️ Lien e-mail</h3><p>Propose d'ouvrir le logiciel de messagerie.</p></div>
+      <div class="info"><h3>📎 Lien vers un fichier</h3><p>Permet d'ouvrir ou de télécharger un document.</p></div>
+    </div>
+  </article>
+
+  <article class="slide">
+    <div class="eyebrow">02 · La syntaxe</div>
+    <h2>La balise <code>&lt;a&gt;</code> et l'attribut <code>href</code></h2>
+    <p>La balise <code>&lt;a&gt;</code> crée le lien. L'attribut <code>href</code> indique sa destination.</p>
+    <div class="code"><span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"https://www.example.com"</span><span class="tag">&gt;</span><br>
+&nbsp;&nbsp;Visiter le site<br>
+<span class="tag">&lt;/a&gt;</span></div>
+    <div class="info"><h3>À retenir</h3><p>Le texte placé entre <code>&lt;a&gt;</code> et <code>&lt;/a&gt;</code> est le contenu cliquable. L'adresse dans <code>href</code> est la destination.</p></div>
+  </article>
+
+  <article class="slide" id="demo">
+    <div class="eyebrow">03 · Les différents liens</div>
+    <h2>Exemples pratiques</h2>
+    <div class="code"><span class="comment">&lt;!-- Lien externe --&gt;</span><br>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"https://www.wikipedia.org"</span><span class="tag">&gt;</span>Wikipedia<span class="tag">&lt;/a&gt;</span><br><br>
+<span class="comment">&lt;!-- Lien vers une section de la page --&gt;</span><br>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"#contact"</span><span class="tag">&gt;</span>Contact<span class="tag">&lt;/a&gt;</span><br><br>
+<span class="comment">&lt;!-- Lien e-mail --&gt;</span><br>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="value">"mailto:contact@exemple.com"</span><span class="tag">&gt;</span>Nous écrire<span class="tag">&lt;/a&gt;</span></div>
+    <div class="example">
+      <strong>Tester les liens :</strong><br>
+      <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Ouvrir Wikipédia ↗</a>
+      <span style="padding:0 10px;color:var(--muted)">|</span>
+      <a href="mailto:contact@exemple.com">Créer un e-mail ✉</a>
+    </div>
+  </article>
+
+  <article class="slide">
+    <div class="eyebrow">04 · Vérifier sa compréhension</div>
+    <h2>À toi de jouer !</h2>
+    <p>Quel attribut indique l'adresse de destination d'un lien HTML ?</p>
+    <div class="quiz">
+      <div class="quiz-options">
+        <button type="button" data-correct="false">A. <code>src</code></button>
+        <button type="button" data-correct="true">B. <code>href</code></button>
+        <button type="button" data-correct="false">C. <code>alt</code></button>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+    <p style="font-size:.95rem">Conseil : retenez la structure <code>&lt;a href="destination"&gt;texte du lien&lt;/a&gt;</code>.</p>
+  </article>
+
+  <footer class="footer">
+    <button class="navbtn" id="prevBtn" type="button">← Précédent</button>
+    <span class="counter" id="counter">Diapo 1 / 5</span>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <button class="navbtn primary" id="nextBtn" type="button">Suivant →</button>
+  </footer>
+</section>
+</main>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let current=0;
+const counter=document.getElementById('counter');
+const progress=document.getElementById('progress');
+const prev=document.getElementById('prevBtn');
+const next=document.getElementById('nextBtn');
+function showSlide(index){
+  current=Math.max(0,Math.min(slides.length-1,index));
+  slides.forEach((s,i)=>s.classList.toggle('active',i===current));
+  counter.textContent=`Diapo ${current+1} / ${slides.length}`;
+  progress.style.width=((current+1)/slides.length*100)+'%';
+  prev.disabled=current===0; prev.style.opacity=current===0?'.45':'1';
+  next.textContent=current===slides.length-1?'Recommencer ↻':'Suivant →';
+}
+prev.addEventListener('click',()=>showSlide(current-1));
+next.addEventListener('click',()=>showSlide(current===slides.length-1?0:current+1));
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  document.body.classList.toggle('dark');
+  const dark=document.body.classList.contains('dark');
+  document.getElementById('themeBtn').textContent=dark?'☀ Mode clair':'☾ Mode sombre';
+});
+document.getElementById('fullBtn').addEventListener('click',async()=>{
+  try{
+    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(e){alert("Le mode plein écran n'est pas disponible dans ce navigateur.");}
+});
+document.querySelectorAll('.quiz-options button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const feedback=document.getElementById('feedback');
+    if(btn.dataset.correct==='true'){
+      feedback.textContent='✓ Bonne réponse ! href indique la destination du lien.';
+      feedback.style.color='#16a34a';
+    }else{
+      feedback.textContent='✗ Pas tout à fait. Réessaie : quel attribut signifie la destination du lien ?';
+      feedback.style.color='#dc6b35';
+    }
+  });
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')showSlide(current+1);
+  if(e.key==='ArrowLeft')showSlide(current-1);
+  if(e.key==='Escape' && document.fullscreenElement)document.exitFullscreen();
+});
+showSlide(0);
+</script>
+</body>
+</html>
