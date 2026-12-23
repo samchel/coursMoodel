@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body style="margin:0">
+<title>Exercice sur les listes HTML</title>
+<meta name="claude:search" content="Exercice interactif en français sur les listes HTML5. On choisit une balise ul, ol ou li, puis on la place dans un code à compléter et dans des scénarios à classer, avec une correction immédiate et un score.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Roboto+Mono:wght@400;700&display=swap">
+<style>
+/* Mise en page : balises et scénarios à gauche, code à droite ; une colonne sur mobile */
+:root{--bg:#f8f8fe;--card:#efeefc;--fg:#0f1f4d;--violet:#5b35e8;--on:#fff;--code:#080f30;--codefg:#eef0ff;--tag:#a995ff;--ok:#12733b;--okbg:#e5f6ec;--no:#a3254a;--nobg:#fdebf0;
+--sans:Lato,system-ui,sans-serif;--mono:"Roboto Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1128;--card:#191f42;--fg:#eceeff;--violet:#7657f5;--code:#050920;--ok:#72dc9d;--okbg:#10321f;--no:#ff9bb4;--nobg:#3a1724;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1128;--card:#191f42;--fg:#eceeff;--violet:#7657f5;--code:#050920;--ok:#72dc9d;--okbg:#10321f;--no:#ff9bb4;--nobg:#3a1724;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1060px;margin:auto;padding-block:28px;display:grid;gap:22px}
+h1{margin:0;font-size:clamp(2rem,5vw,3rem);font-weight:900;line-height:1.1}
+p{margin:0}
+h2{margin:0 0 10px;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--violet)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.cols>*{min-width:0;display:grid;gap:18px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.tags{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:8px}
+.tags div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tag{background:var(--violet);color:var(--on);border:3px solid transparent;border-radius:8px;padding:12px 4px;font:700 1.2rem var(--mono)}
+.tag[aria-pressed="true"]{border-color:var(--fg);transform:translateY(-3px)}
+.sc{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.sc small{display:block}
+.slot{min-width:72px;border:2px dashed var(--tag);border-radius:6px;background:none;color:var(--tag);font:700 .95rem var(--mono);padding:3px 8px;flex:none}
+.sc .slot{border-color:var(--violet);color:var(--violet)}
+.slot.ok{border-style:solid;cursor:default}
+pre{margin:0;background:var(--code);color:var(--codefg);border-radius:12px;padding:18px 14px;font:400 .9rem/2.3 var(--mono);overflow-x:auto}
+pre b{font-weight:400;color:var(--tag)}
+pre .slot.bad,.sc .slot.bad{border-color:#e0436c}
+#msg{border-radius:8px;padding:12px 16px;background:var(--card)}
+#msg.ok{background:var(--okbg);color:var(--ok)}
+#msg.bad{background:var(--nobg);color:var(--no)}
+.bar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#reset{background:none;color:var(--fg);border:2px solid var(--violet);border-radius:8px;padding:6px 16px}
+footer{background:var(--violet);color:var(--on);border-radius:8px;padding:14px 18px;text-align:center;font-weight:700}
+</style>
+<main>
+<header><h1>Exercice interactif</h1><p>Associez chaque type de liste à son usage et complétez le code. Choisissez une balise, puis touchez une zone vide.</p></header>
+<div class="cols">
+<div>
+<section class="tags"><h2>Choisissez la bonne balise</h2><div>
+<button class="tag" data-t="ul" aria-pressed="false">&lt;ul&gt;</button>
+<button class="tag" data-t="ol" aria-pressed="false">&lt;ol&gt;</button>
+<button class="tag" data-t="li" aria-pressed="false">&lt;li&gt;</button></div></section>
+<section><h2>Scénarios à classer</h2>
+<div class="sc"><span><strong>Liste de tâches</strong><small>Des éléments sans ordre particulier</small></span><button class="slot" data-a="ul" aria-label="Balise pour la liste de tâches"></button></div>
+<div class="sc"><span><strong>Étapes d'un tutoriel</strong><small>Des actions à suivre dans l'ordre</small></span><button class="slot" data-a="ol" aria-label="Balise pour les étapes d'un tutoriel"></button></div>
+<div class="sc"><span><strong>Éléments d'un menu</strong><small>Options de navigation sans ordre</small></span><button class="slot" data-a="ul" aria-label="Balise pour les éléments d'un menu"></button></div>
+</section>
+</div>
+<div>
+<section><h2>Complétez le code</h2>
+<pre><b>&lt;nav&gt;</b>
+  <button class="slot" data-a="ul" aria-label="Menu : balise ouvrante"></button>
+    <b>&lt;li&gt;</b>Accueil<b>&lt;/li&gt;</b>
+    <b>&lt;li&gt;</b>À propos<b>&lt;/li&gt;</b>
+    <b>&lt;li&gt;</b>Contact<b>&lt;/li&gt;</b>
+  <button class="slot" data-a="ul" data-close aria-label="Menu : balise fermante"></button>
+<b>&lt;/nav&gt;</b>
+<b>&lt;section&gt;</b>
+  <b>&lt;h2&gt;</b>Étapes du tutoriel<b>&lt;/h2&gt;</b>
+  <button class="slot" data-a="ol" aria-label="Tutoriel : balise ouvrante"></button>
+    <button class="slot" data-a="li" aria-label="Élément : balise ouvrante"></button>Texte…<b>&lt;/li&gt;</b>
+  <button class="slot" data-a="ol" data-close aria-label="Tutoriel : balise fermante"></button>
+<b>&lt;/section&gt;</b></pre></section>
+<div id="msg" role="status">Choisissez d'abord une balise.</div>
+<div class="bar"><strong id="score"></strong><button id="reset">Recommencer</button></div>
+</div>
+</div>
+<footer>Essayez de créer vos propres listes dans un éditeur HTML</footer>
+</main>
+<script>
+const tags=[...document.querySelectorAll('.tag')],slots=[...document.querySelectorAll('.slot')],msg=document.getElementById('msg'),score=document.getElementById('score');
+let sel=null;
+function say(t,c){msg.textContent=t;msg.className=c||''}
+function count(){const n=slots.filter(s=>s.classList.contains('ok')).length;score.textContent=n+' / '+slots.length+' bonnes réponses';return n}
+function pick(t){sel=t;tags.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+tags.forEach(b=>b.onclick=()=>{pick(b.dataset.t);say('Balise <'+sel+'> choisie. Touchez une zone vide.')});
+slots.forEach(s=>s.onclick=()=>{
+  if(s.classList.contains('ok'))return;
+  if(!sel)return say("Choisissez d'abord une balise.");
+  const good=sel===s.dataset.a;
+  s.textContent='<'+('close' in s.dataset?'/':'')+sel+'>';
+  s.classList.toggle('ok',good);s.classList.toggle('bad',!good);
+  const n=count();
+  if(!good)say("Essayez encore. Ce n'est pas la bonne balise.",'bad');
+  else say(n===slots.length?'Bravo ! Vous avez complété tout l\'exercice.':'Correct ! Cette balise correspond à l\'usage attendu.','ok');
+});
+document.getElementById('reset').onclick=()=>{slots.forEach(s=>{s.textContent='';s.classList.remove('ok','bad')});pick(null);count();say("Choisissez d'abord une balise.")};
+count();
+</script>
+
+</body>
+</html>
