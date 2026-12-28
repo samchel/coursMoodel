@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pages Web Statiques vs Dynamiques — Illustration Interactive</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES & DESIGN TOKENS (Mode Clair Moderne)
+       ========================================================================== */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-light: #E2E8F0;
+      --border-medium: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      /* Palette Statique (Bleu / Indigo) */
+      --static-primary: #2563EB;
+      --static-hover: #1D4ED8;
+      --static-bg: #EFF6FF;
+      --static-border: #BFDBFE;
+      --static-glow: rgba(37, 99, 235, 0.35);
+
+      /* Palette Dynamique (Violet) */
+      --dynamic-primary: #7C3AED;
+      --dynamic-hover: #6D28D9;
+      --dynamic-bg: #F5F3FF;
+      --dynamic-border: #DDD6FE;
+      --dynamic-glow: rgba(124, 58, 237, 0.35);
+
+      /* Feedback */
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --error: #DC2626;
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Conteneur principal optimisé 16:9 plein écran sans scroll sur desktop */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE COMPACT
+       ========================================================================== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 10px 18px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--static-primary), var(--dynamic-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .header-titles h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .header-titles p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Boutons génériques */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-medium);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-compare {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .btn-compare:hover {
+      background: #1E293B;
+      border-color: #1E293B;
+    }
+
+    .btn-static {
+      background: var(--static-primary);
+      color: #FFFFFF;
+      border-color: var(--static-primary);
+    }
+
+    .btn-static:hover {
+      background: var(--static-hover);
+      border-color: var(--static-hover);
+    }
+
+    .btn-dynamic {
+      background: var(--dynamic-primary);
+      color: #FFFFFF;
+      border-color: var(--dynamic-primary);
+    }
+
+    .btn-dynamic:hover {
+      background: var(--dynamic-hover);
+      border-color: var(--dynamic-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ==========================================================================
+       ZONE CENTRALE : COMPARAISON CÔTE À CÔTE
+       ========================================================================== */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0; /* Permet au flex child de rétrécir correctement */
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .panel-static {
+      border-top: 4px solid var(--static-primary);
+    }
+
+    .panel-dynamic {
+      border-top: 4px solid var(--dynamic-primary);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .badge-static {
+      background: var(--static-bg);
+      color: var(--static-primary);
+      border: 1px solid var(--static-border);
+    }
+
+    .badge-dynamic {
+      background: var(--dynamic-bg);
+      color: var(--dynamic-primary);
+      border: 1px solid var(--dynamic-border);
+    }
+
+    .panel-header h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Zone du schéma interactif */
+    .diagram-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 16px;
+      background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, #F8FAFC 100%);
+      min-height: 0;
+    }
+
+    .diagram-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 270px;
+      overflow: visible;
+      user-select: none;
+    }
+
+    /* Styles des nœuds SVG cliquables (Hotspots) */
+    .node-group {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .node-card {
+      fill: #FFFFFF;
+      stroke: var(--border-medium);
+      stroke-width: 1.5;
+      transition: all 0.2s ease;
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.06));
+    }
+
+    .node-group:hover .node-card {
+      stroke-width: 2;
+      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.1));
+    }
+
+    .panel-static .node-group:hover .node-card,
+    .panel-static .node-group.selected .node-card {
+      stroke: var(--static-primary);
+      fill: var(--static-bg);
+    }
+
+    .panel-dynamic .node-group:hover .node-card,
+    .panel-dynamic .node-group.selected .node-card {
+      stroke: var(--dynamic-primary);
+      fill: var(--dynamic-bg);
+    }
+
+    /* Surbrillance pendant la simulation */
+    .panel-static .node-group.active-step .node-card {
+      stroke: var(--static-primary);
+      stroke-width: 2.5;
+      fill: var(--static-bg);
+      filter: drop-shadow(0 0 12px var(--static-glow));
+    }
+
+    .panel-dynamic .node-group.active-step .node-card {
+      stroke: var(--dynamic-primary);
+      stroke-width: 2.5;
+      fill: var(--dynamic-bg);
+      filter: drop-shadow(0 0 12px var(--dynamic-glow));
+    }
+
+    .node-title {
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--text-primary);
+      text-anchor: middle;
+    }
+
+    .node-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      fill: var(--text-secondary);
+      text-anchor: middle;
+    }
+
+    .flow-line {
+      fill: none;
+      stroke: #CBD5E1;
+      stroke-width: 2.2;
+      stroke-dasharray: 5 5;
+      transition: stroke 0.25s ease, stroke-width 0.25s ease;
+    }
+
+    .panel-static .flow-line.active-flow {
+      stroke: var(--static-primary);
+      stroke-width: 2.8;
+    }
+
+    .panel-dynamic .flow-line.active-flow {
+      stroke: var(--dynamic-primary);
+      stroke-width: 2.8;
+    }
+
+    .flow-label {
+      font-size: 10px;
+      font-weight: 600;
+      fill: var(--text-muted);
+      text-anchor: middle;
+    }
+
+    .packet-dot {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .packet-dot.visible {
+      opacity: 1;
+    }
+
+    /* Barre d'état en temps réel */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      margin: 0 16px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .panel-static .status-bar.running {
+      background: var(--static-bg);
+      color: var(--static-hover);
+      border-color: var(--static-border);
+    }
+
+    .panel-dynamic .status-bar.running {
+      background: var(--dynamic-bg);
+      color: var(--dynamic-hover);
+      border-color: var(--dynamic-border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .panel-static .status-bar.running .status-dot {
+      background: var(--static-primary);
+      box-shadow: 0 0 0 3px var(--static-glow);
+    }
+
+    .panel-dynamic .status-bar.running .status-dot {
+      background: var(--dynamic-primary);
+      box-shadow: 0 0 0 3px var(--dynamic-glow);
+    }
+
+    /* Zone d'info dédiée en bas du panneau (Hotspot) */
+    .info-box {
+      padding: 10px 16px;
+      background: #FAFCFF;
+      border-top: 1px solid var(--border-light);
+      flex-shrink: 0;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .panel-dynamic .info-box {
+      background: #FCFAFF;
+    }
+
+    .info-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .info-box-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .panel-static .info-box-title {
+      color: var(--static-primary);
+    }
+
+    .panel-dynamic .info-box-title {
+      color: var(--dynamic-primary);
+    }
+
+    .info-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .info-box-text {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       BANDEAU INFÉRIEUR INTERACTIF (Critères clés & Exemples)
+       ========================================================================== */
+    .bottom-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .criteria-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .criteria-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+
+    .tab-pill {
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-pill:hover {
+      border-color: var(--border-medium);
+      color: var(--text-primary);
+    }
+
+    .tab-pill.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    .criteria-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .criteria-card {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .criteria-card-static {
+      background: var(--static-bg);
+      border: 1px solid var(--static-border);
+    }
+
+    .criteria-card-dynamic {
+      background: var(--dynamic-bg);
+      border: 1px solid var(--dynamic-border);
+    }
+
+    .criteria-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .criteria-card-static .criteria-tag {
+      background: var(--static-primary);
+      color: #FFFFFF;
+    }
+
+    .criteria-card-dynamic .criteria-tag {
+      background: var(--dynamic-primary);
+      color: #FFFFFF;
+    }
+
+    .criteria-text {
+      color: var(--text-primary);
+      line-height: 1.38;
+    }
+
+    /* ==========================================================================
+       MODALE MINI-QUIZ & NOTIFICATION DISCRÈTE
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .quiz-progress {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .quiz-question {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-option {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--static-primary);
+      background: var(--bg-subtle);
+    }
+
+    .quiz-option.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .quiz-option.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: #065F46;
+    }
+
+    .quiz-feedback.wrong {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: #991B1B;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-page);
+    }
+
+    .quiz-score-box {
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .quiz-score-num {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--static-primary), var(--dynamic-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    /* Toast discret pour info plein écran si bloqué par iframe */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE (Tablette & Mobile)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        padding: 12px;
+      }
+
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .criteria-content {
+        grid-template-columns: 1fr;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- ====================================================================
+         EN-TÊTE COMPACT
+         ==================================================================== -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Icône SVG minimaliste Globe / Code -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <div class="header-titles">
+          <h1>Pages Web Statiques vs Dynamiques</h1>
+          <p>Cliquez sur les composants ou simulez une requête pour comparer leur fonctionnement</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-compare-all" class="btn btn-compare" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Comparer les deux
+        </button>
+
+        <button id="btn-open-quiz" class="btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          Mini-Quiz
+        </button>
+
+        <button id="btn-fullscreen" class="btn" type="button" aria-label="Basculer en plein écran">
+          <svg id="fs-icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="fs-icon-exit" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="fs-label">Plein écran</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         ZONE CENTRALE : COMPARAISON VISUELLE CÔTE À CÔTE
+         ==================================================================== -->
+    <main class="comparison-grid">
+
+      <!-- PANNEAU GAUCHE : PAGE WEB STATIQUE -->
+      <section class="panel panel-static" aria-label="Architecture d'une page Web statique">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="badge badge-static">Statique</span>
+            <h2>Page Web Statique</h2>
+          </div>
+          <button id="btn-sim-static" class="btn btn-static" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            Simuler la requête
+          </button>
+        </div>
+
+        <div class="diagram-stage">
+          <svg class="diagram-svg" viewBox="0 0 560 230" role="img" aria-label="Schéma interactif d'une page Web statique">
+            <defs>
+              <marker id="arrow-static" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"></path>
+              </marker>
+              <marker id="arrow-static-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"></path>
+              </marker>
+            </defs>
+
+            <!-- Flux 1 : Navigateur -> Serveur -->
+            <path id="s-path-1" class="flow-line" d="M 155 95 C 185 65, 205 65, 225 95" marker-end="url(#arrow-static)"></path>
+            <text x="190" y="64" class="flow-label">Requête HTTP</text>
+
+            <!-- Flux 2 : Serveur -> Réponse directe -->
+            <path id="s-path-2" class="flow-line" d="M 345 115 L 405 115" marker-end="url(#arrow-static)"></path>
+            <text x="375" y="103" class="flow-label">Envoi direct</text>
+
+            <!-- Nœud 1 : Navigateur -->
+            <g class="node-group" data-panel="static" data-node="s-client" tabindex="0" role="button">
+              <rect class="node-card" x="20" y="65" width="135" height="100" rx="12"></rect>
+              <!-- Icône Navigateur -->
+              <g transform="translate(72, 80)" stroke="#2563EB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="0" y="2" width="30" height="24" rx="4"></rect>
+                <line x1="0" y1="9" x2="30" y2="9"></line>
+                <circle cx="5" cy="5.5" r="1" fill="#2563EB"></circle>
+                <circle cx="9.5" cy="5.5" r="1" fill="#2563EB"></circle>
+              </g>
+              <text x="87" y="128" class="node-title">Navigateur</text>
+              <text x="87" y="146" class="node-sub">Client (Visiteur)</text>
+            </g>
+
+            <!-- Nœud 2 : Serveur Web de fichiers -->
+            <g class="node-group" data-panel="static" data-node="s-server" tabindex="0" role="button">
+              <rect class="node-card" x="215" y="65" width="135" height="100" rx="12"></rect>
+              <!-- Icône Serveur / Fichiers -->
+              <g transform="translate(267, 80)" stroke="#2563EB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="26" height="10" rx="2"></rect>
+                <rect x="2" y="16" width="26" height="10" rx="2"></rect>
+                <circle cx="7" cy="7" r="1" fill="#2563EB"></circle>
+                <circle cx="7" cy="21" r="1" fill="#2563EB"></circle>
+                <line x1="13" y1="7" x2="23" y2="7"></line>
+                <line x1="13" y1="21" x2="23" y2="21"></line>
+              </g>
+              <text x="282" y="128" class="node-title">Serveur Web</text>
+              <text x="282" y="146" class="node-sub">Fichiers HTML/CSS/JS</text>
+            </g>
+
+            <!-- Nœud 3 : Page identique -->
+            <g class="node-group" data-panel="static" data-node="s-response" tabindex="0" role="button">
+              <rect class="node-card" x="405" y="65" width="135" height="100" rx="12"></rect>
+              <!-- Icône Document prêt -->
+              <g transform="translate(457, 80)" stroke="#2563EB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2h12l6 6v18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"></path>
+                <polyline points="18 2 18 8 24 8"></polyline>
+                <line x1="9" y1="14" x2="19" y2="14"></line>
+                <line x1="9" y1="19" x2="19" y2="19"></line>
+              </g>
+              <text x="472" y="128" class="node-title">Réponse directe</text>
+              <text x="472" y="146" class="node-sub">Même page pour tous</text>
+            </g>
+
+            <!-- Paquet animé -->
+            <circle id="s-packet" class="packet-dot" r="7" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"></circle>
+          </svg>
+        </div>
+
+        <div id="s-status" class="status-bar">
+          <span class="status-dot"></span>
+          <span id="s-status-text">Prêt : cliquez sur un élément ou lancez la simulation.</span>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-header">
+            <span id="s-info-title" class="info-box-title">Principe d'une page statique</span>
+            <span class="info-hint">Cliquez sur un nœud du schéma</span>
+          </div>
+          <p id="s-info-text" class="info-box-text">
+            Les fichiers HTML, CSS et JS sont déjà prêts sur le serveur. Chaque visiteur reçoit exactement le même contenu, très rapidement et sans calcul serveur.
+          </p>
+        </div>
+      </section>
+
+      <!-- PANNEAU DROIT : PAGE WEB DYNAMIQUE -->
+      <section class="panel panel-dynamic" aria-label="Architecture d'une page Web dynamique">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="badge badge-dynamic">Dynamique</span>
+            <h2>Page Web Dynamique</h2>
+          </div>
+          <button id="btn-sim-dynamic" class="btn btn-dynamic" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            Simuler la requête
+          </button>
+        </div>
+
+        <div class="diagram-stage">
+          <svg class="diagram-svg" viewBox="0 0 560 230" role="img" aria-label="Schéma interactif d'une page Web dynamique">
+            <defs>
+              <marker id="arrow-dynamic" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"></path>
+              </marker>
+              <marker id="arrow-dynamic-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"></path>
+              </marker>
+            </defs>
+
+            <!-- Flux 1 : Client -> Moteur Serveur -->
+            <path id="d-path-1" class="flow-line" d="M 150 62 L 210 62" marker-end="url(#arrow-dynamic)"></path>
+            <text x="180" y="52" class="flow-label">Requête</text>
+
+            <!-- Flux 2 : Moteur Serveur -> Base de données -->
+            <path id="d-path-2" class="flow-line" d="M 262 110 L 262 142" marker-end="url(#arrow-dynamic)"></path>
+            <text x="234" y="130" class="flow-label">SQL</text>
+
+            <!-- Flux 3 : Base de données -> Moteur Serveur -->
+            <path id="d-path-3" class="flow-line" d="M 298 142 L 298 110" marker-end="url(#arrow-dynamic)"></path>
+            <text x="330" y="130" class="flow-label">Données</text>
+
+            <!-- Flux 4 : Moteur Serveur -> Page personnalisée -->
+            <path id="d-path-4" class="flow-line" d="M 350 62 L 408 62" marker-end="url(#arrow-dynamic)"></path>
+            <text x="379" y="52" class="flow-label">HTML généré</text>
+
+            <!-- Nœud 1 : Navigateur -->
+            <g class="node-group" data-panel="dynamic" data-node="d-client" tabindex="0" role="button">
+              <rect class="node-card" x="20" y="16" width="130" height="92" rx="12"></rect>
+              <g transform="translate(70, 28)" stroke="#7C3AED" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="0" y="2" width="30" height="22" rx="4"></rect>
+                <line x1="0" y1="8" x2="30" y2="8"></line>
+                <circle cx="5" cy="5" r="1" fill="#7C3AED"></circle>
+                <circle cx="9.5" cy="5" r="1" fill="#7C3AED"></circle>
+              </g>
+              <text x="85" y="74" class="node-title">Navigateur</text>
+              <text x="85" y="92" class="node-sub">Client connecté</text>
+            </g>
+
+            <!-- Nœud 2 : Moteur Serveur -->
+            <g class="node-group" data-panel="dynamic" data-node="d-engine" tabindex="0" role="button">
+              <rect class="node-card" x="210" y="16" width="140" height="92" rx="12"></rect>
+              <!-- Icône Engrenage / Moteur -->
+              <g transform="translate(267, 27)" stroke="#7C3AED" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13" cy="13" r="4"></circle>
+                <path d="M13 2v3M13 21v3M4.93 4.93l2.12 2.12M18.95 18.95l2.12 2.12M2 13h3M21 13h3M4.93 21.07l2.12-2.12M18.95 7.05l2.12-2.12"></path>
+              </g>
+              <text x="280" y="74" class="node-title">Moteur Serveur</text>
+              <text x="280" y="92" class="node-sub">PHP, Node.js, Python...</text>
+            </g>
+
+            <!-- Nœud 3 : Base de données -->
+            <g class="node-group" data-panel="dynamic" data-node="d-db" tabindex="0" role="button">
+              <rect class="node-card" x="200" y="142" width="160" height="76" rx="12"></rect>
+              <!-- Icône Base de données (Cylindre) -->
+              <g transform="translate(216, 165)" stroke="#7C3AED" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5" rx="10" ry="4"></ellipse>
+                <path d="M2 5v14c0 2.2 4.5 4 10 4s10-1.8 10-4V5"></path>
+                <path d="M2 12c0 2.2 4.5 4 10 4s10-1.8 10-4"></path>
+              </g>
+              <text x="298" y="177" class="node-title">Base de données</text>
+              <text x="298" y="195" class="node-sub">SQL / NoSQL</text>
+            </g>
+
+            <!-- Nœud 4 : Page générée à la volée -->
+            <g class="node-group" data-panel="dynamic" data-node="d-response" tabindex="0" role="button">
+              <rect class="node-card" x="408" y="16" width="132" height="92" rx="12"></rect>
+              <!-- Icône Page personnalisée / Étincelle -->
+              <g transform="translate(460, 27)" stroke="#7C3AED" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 2h11l5 5v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"></path>
+                <path d="M12 11l1.2 2.8 2.8 1.2-2.8 1.2L12 19l-1.2-2.8L8 15l2.8-1.2z" fill="#7C3AED"></path>
+              </g>
+              <text x="474" y="74" class="node-title">Page sur mesure</text>
+              <text x="474" y="92" class="node-sub">Générée à la volée</text>
+            </g>
+
+            <!-- Paquet animé -->
+            <circle id="d-packet" class="packet-dot" r="7" fill="#7C3AED" stroke="#FFFFFF" stroke-width="2"></circle>
+          </svg>
+        </div>
+
+        <div id="d-status" class="status-bar">
+          <span class="status-dot"></span>
+          <span id="d-status-text">Prêt : cliquez sur un élément ou lancez la simulation.</span>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-header">
+            <span id="d-info-title" class="info-box-title">Principe d'une page dynamique</span>
+            <span class="info-hint">Cliquez sur un nœud du schéma</span>
+          </div>
+          <p id="d-info-text" class="info-box-text">
+            Le serveur exécute du code, interroge une base de données et fabrique une page HTML unique en temps réel selon le profil ou l'action du visiteur.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         BANDEAU INFÉRIEUR INTERACTIF (Critères clés & Exemples)
+         ==================================================================== -->
+    <footer class="bottom-bar" aria-label="Comparaison par critères clés">
+      <div class="criteria-tabs" role="tablist">
+        <span class="criteria-label">Comparer :</span>
+        <button class="tab-pill active" data-tab="contenu" role="tab" aria-selected="true">Contenu</button>
+        <button class="tab-pill" data-tab="technologies" role="tab" aria-selected="false">Technologies</button>
+        <button class="tab-pill" data-tab="performance" role="tab" aria-selected="false">Performance</button>
+        <button class="tab-pill" data-tab="exemples" role="tab" aria-selected="false">Exemples concrets</button>
+      </div>
+
+      <div class="criteria-content">
+        <div class="criteria-card criteria-card-static">
+          <span class="criteria-tag">Statique</span>
+          <p id="crit-static" class="criteria-text">
+            Contenu fixe, identique pour tous les visiteurs. Pour le modifier, il faut éditer manuellement le fichier source.
+          </p>
+        </div>
+        <div class="criteria-card criteria-card-dynamic">
+          <span class="criteria-tag">Dynamique</span>
+          <p id="crit-dynamic" class="criteria-text">
+            Contenu personnalisé et mis à jour automatiquement (nom d'utilisateur, panier, fil d'actualité, prix en temps réel).
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       MODALE MINI-QUIZ (3 QUESTIONS RAPIDES)
+       ====================================================================== -->
+  <div id="quiz-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="quiz-modal-title">Mini-Quiz : Statique ou Dynamique ?</h3>
+        <button id="btn-close-quiz" class="modal-close" type="button" aria-label="Fermer le quiz">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="quiz-body" class="modal-body">
+        <!-- Injecté dynamiquement par JS -->
+      </div>
+
+      <div id="quiz-footer" class="modal-footer">
+        <button id="btn-quiz-next" class="btn btn-compare" type="button" style="display:none;">Question suivante</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification discrète -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ====================================================================
+         1. DONNÉES PÉDAGOGIQUES (HOTSPOTS, CRITÈRES, QUIZ)
+         ==================================================================== */
+      const hotspotInfo = {
+        's-client': {
+          title: 'Navigateur (Client)',
+          text: 'Il envoie une simple requête HTTP GET au serveur (ex: "Donne-moi index.html") puis affiche directement les fichiers reçus.'
+        },
+        's-server': {
+          title: 'Serveur Web (Stockage de fichiers)',
+          text: 'Il agit comme un simple disque dur connecté : il récupère les fichiers HTML, CSS et JS déjà prêts, sans exécuter de programme.'
+        },
+        's-response': {
+          title: 'Réponse directe (Même page pour tous)',
+          text: 'Le fichier est envoyé tel quel. Que vous soyez le 1er ou le 1000e visiteur, la page affichée est strictement identique.'
+        },
+        'd-client': {
+          title: 'Navigateur (Client connecté)',
+          text: 'Il envoie une requête souvent accompagnée de paramètres (identifiant de session, recherche, filtre, formulaire).'
+        },
+        'd-engine': {
+          title: 'Moteur Serveur (PHP, Node.js, Python...)',
+          text: 'Véritable chef d’orchestre : il exécute la logique métier, demande les données utiles et assemble le code HTML final à la volée.'
+        },
+        'd-db': {
+          title: 'Base de données (SQL / NoSQL)',
+          text: 'Elle stocke de façon structurée les comptes utilisateurs, produits, commentaires ou réservations, et répond aux requêtes du serveur.'
+        },
+        'd-response': {
+          title: 'Page personnalisée (HTML à la volée)',
+          text: 'Le serveur renvoie une page HTML fraîchement fabriquée, adaptée à l’utilisateur (ex: "Bonjour Sarah, 2 articles dans votre panier").'
+        }
+      };
+
+      const criteriaData = {
+        contenu: {
+          static: 'Contenu fixe, identique pour tous les visiteurs. Pour le modifier, il faut éditer manuellement le fichier source.',
+          dynamic: 'Contenu personnalisé et mis à jour automatiquement (nom d’utilisateur, panier, fil d’actualité, stocks en temps réel).'
+        },
+        technologies: {
+          static: 'Uniquement côté client : HTML, CSS et éventuellement JavaScript pour des animations visuelles.',
+          dynamic: 'HTML/CSS/JS + langage serveur (PHP, Node.js, Python, Java) + Base de données (MySQL, PostgreSQL, MongoDB).'
+        },
+        performance: {
+          static: 'Ultra-rapide, très sécurisé (pas de base de données à pirater) et hébergement très économique.',
+          dynamic: 'Demande plus de ressources serveur (calcul + accès base de données) et une maintenance de sécurité régulière.'
+        },
+        exemples: {
+          static: 'Portfolio, CV en ligne, site vitrine d’entreprise, page de documentation technique ou page événementielle.',
+          dynamic: 'Site e-commerce, réseau social, plateforme de réservation, espace bancaire ou plateforme d’apprentissage (LMS).'
+        }
+      };
+
+      const quizQuestions = [
+        {
+          question: '1. Un portfolio personnel présentant un CV qui change rarement est généralement :',
+          options: ['Une page Web statique', 'Une page Web dynamique'],
+          correctIndex: 0,
+          explanation: 'Exact ! Le contenu est identique pour tous les recruteurs : une page statique est plus rapide et plus simple.'
+        },
+        {
+          question: '2. Quel élément permet à un site dynamique de retrouver votre panier d’achat personnalisé ?',
+          options: [
+            'Uniquement le fichier CSS du navigateur',
+            'Le moteur serveur relié à une base de données',
+            'Une image enregistrée sur le serveur'
+          ],
+          correctIndex: 1,
+          explanation: 'Bien joué ! Le moteur serveur interroge la base de données pour construire la page avec vos articles.'
+        },
+        {
+          question: '3. Un site de réservation de billets d’avion avec places et tarifs en temps réel utilise :',
+          options: ['Des pages Web statiques', 'Des pages Web dynamiques'],
+          correctIndex: 1,
+          explanation: 'Tout à fait ! Les disponibilités et les prix évoluent à chaque seconde selon la base de données.'
+        }
+      ];
+
+      /* ====================================================================
+         2. GESTION DES HOTSPOTS CLIQUABLES
+         ==================================================================== */
+      const nodeGroups = document.querySelectorAll('.node-group');
+
+      function selectHotspot(group) {
+        const panel = group.dataset.panel;
+        const nodeId = group.dataset.node;
+        const info = hotspotInfo[nodeId];
+        if (!info) return;
+
+        // Retirer la sélection précédente dans ce panneau
+        document.querySelectorAll(`.node-group[data-panel="${panel}"]`).forEach(el => {
+          el.classList.remove('selected');
+        });
+        group.classList.add('selected');
+
+        const prefix = panel === 'static' ? 's' : 'd';
+        document.getElementById(`${prefix}-info-title`).textContent = info.title;
+        document.getElementById(`${prefix}-info-text`).textContent = info.text;
+      }
+
+      nodeGroups.forEach(group => {
+        group.addEventListener('click', () => selectHotspot(group));
+        group.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectHotspot(group);
+          }
+        });
+      });
+
+      /* ====================================================================
+         3. ANIMATION DES SIMULATIONS ÉTAPE PAR ÉTAPE
+         ==================================================================== */
+      let isStaticRunning = false;
+      let isDynamicRunning = false;
+
+      function animatePacketAlongPath(pathEl, packetEl, durationMs) {
+        return new Promise(resolve => {
+          const totalLength = pathEl.getTotalLength();
+          const startTime = performance.now();
+          packetEl.classList.add('visible');
+
+          function step(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / durationMs, 1);
+            // Easing doux
+            const eased = progress < 0.5
+              ? 2 * progress * progress
+              : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+            const point = pathEl.getPointAtLength(eased * totalLength);
+            packetEl.setAttribute('cx', point.x);
+            packetEl.setAttribute('cy', point.y);
+
+            if (progress < 1) {
+              requestAnimationFrame(step);
+            } else {
+              resolve();
+            }
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      function wait(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      function setStepHighlight(panel, nodeId, pathId) {
+        document.querySelectorAll(`.node-group[data-panel="${panel}"]`).forEach(el => {
+          el.classList.remove('active-step');
+        });
+        const prefix = panel === 'static' ? 's' : 'd';
+        const markerNormal = panel === 'static' ? 'url(#arrow-static)' : 'url(#arrow-dynamic)';
+        const markerActive = panel === 'static' ? 'url(#arrow-static-active)' : 'url(#arrow-dynamic-active)';
+
+        document.querySelectorAll(`[id^="${prefix}-path-"]`).forEach(p => {
+          p.classList.remove('active-flow');
+          p.setAttribute('marker-end', markerNormal);
+        });
+
+        if (nodeId) {
+          const node = document.querySelector(`.node-group[data-node="${nodeId}"]`);
+          if (node) node.classList.add('active-step');
+        }
+        if (pathId) {
+          const path = document.getElementById(pathId);
+          if (path) {
+            path.classList.add('active-flow');
+            path.setAttribute('marker-end', markerActive);
+          }
+        }
+      }
+
+      async function simulateStatic() {
+        if (isStaticRunning) return;
+        isStaticRunning = true;
+
+        const btn = document.getElementById('btn-sim-static');
+        const statusBar = document.getElementById('s-status');
+        const statusText = document.getElementById('s-status-text');
+        const packet = document.getElementById('s-packet');
+
+        btn.disabled = true;
+        statusBar.classList.add('running');
+
+        try {
+          // Étape 1
+          statusText.textContent = '1. Le navigateur envoie une requête HTTP GET (index.html)...';
+          setStepHighlight('static', 's-client', 's-path-1');
+          await animatePacketAlongPath(document.getElementById('s-path-1'), packet, 750);
+
+          // Étape 2
+          statusText.textContent = '2. Le serveur récupère directement le fichier déjà prêt...';
+          setStepHighlight('static', 's-server', null);
+          await wait(550);
+
+          // Étape 3
+          statusText.textContent = '3. Envoi direct sans calcul : même page affichée pour tous !';
+          setStepHighlight('static', 's-response', 's-path-2');
+          await animatePacketAlongPath(document.getElementById('s-path-2'), packet, 700);
+          await wait(800);
+        } finally {
+          packet.classList.remove('visible');
+          setStepHighlight('static', null, null);
+          statusBar.classList.remove('running');
+          statusText.textContent = 'Simulation terminée : réponse ultra-rapide et identique pour chaque visiteur.';
+          btn.disabled = false;
+          isStaticRunning = false;
+        }
+      }
+
+      async function simulateDynamic() {
+        if (isDynamicRunning) return;
+        isDynamicRunning = true;
+
+        const btn = document.getElementById('btn-sim-dynamic');
+        const statusBar = document.getElementById('d-status');
+        const statusText = document.getElementById('d-status-text');
+        const packet = document.getElementById('d-packet');
+
+        btn.disabled = true;
+        statusBar.classList.add('running');
+
+        try {
+          // Étape 1
+          statusText.textContent = '1. Le navigateur envoie la requête (ex: profil utilisateur)...';
+          setStepHighlight('dynamic', 'd-client', 'd-path-1');
+          await animatePacketAlongPath(document.getElementById('d-path-1'), packet, 650);
+
+          // Étape 2
+          statusText.textContent = '2. Le moteur serveur exécute le code et interroge la base...';
+          setStepHighlight('dynamic', 'd-engine', 'd-path-2');
+          await animatePacketAlongPath(document.getElementById('d-path-2'), packet, 600);
+
+          // Étape 3
+          statusText.textContent = '3. Lecture base de données et renvoi des données au moteur...';
+          setStepHighlight('dynamic', 'd-db', 'd-path-3');
+          await wait(350);
+          await animatePacketAlongPath(document.getElementById('d-path-3'), packet, 600);
+
+          // Étape 4
+          statusText.textContent = '4. Génération HTML à la volée : page personnalisée prête !';
+          setStepHighlight('dynamic', 'd-response', 'd-path-4');
+          await animatePacketAlongPath(document.getElementById('d-path-4'), packet, 650);
+          await wait(800);
+        } finally {
+          packet.classList.remove('visible');
+          setStepHighlight('dynamic', null, null);
+          statusBar.classList.remove('running');
+          statusText.textContent = 'Simulation terminée : page générée sur mesure grâce à la base de données.';
+          btn.disabled = false;
+          isDynamicRunning = false;
+        }
+      }
+
+      document.getElementById('btn-sim-static').addEventListener('click', simulateStatic);
+      document.getElementById('btn-sim-dynamic').addEventListener('click', simulateDynamic);
+      document.getElementById('btn-compare-all').addEventListener('click', () => {
+        simulateStatic();
+        simulateDynamic();
+      });
+
+      /* ====================================================================
+         4. BANDEAU INFÉRIEUR (ONGLETS CRITÈRES CLÉS)
+         ==================================================================== */
+      const tabPills = document.querySelectorAll('.tab-pill');
+      const critStaticEl = document.getElementById('crit-static');
+      const critDynamicEl = document.getElementById('crit-dynamic');
+
+      tabPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const key = pill.dataset.tab;
+          const data = criteriaData[key];
+          if (!data) return;
+
+          tabPills.forEach(p => {
+            p.classList.remove('active');
+            p.setAttribute('aria-selected', 'false');
+          });
+          pill.classList.add('active');
+          pill.setAttribute('aria-selected', 'true');
+
+          critStaticEl.textContent = data.static;
+          critDynamicEl.textContent = data.dynamic;
+        });
+      });
+
+      /* ====================================================================
+         5. MODE PLEIN ÉCRAN (API FULLSCREEN)
+         ==================================================================== */
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const fsIconEnter = document.getElementById('fs-icon-enter');
+      const fsIconExit = document.getElementById('fs-icon-exit');
+      const fsLabel = document.getElementById('fs-label');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      function updateFullscreenUI() {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        fsIconEnter.style.display = isFs ? 'none' : 'block';
+        fsIconExit.style.display = isFs ? 'block' : 'none';
+        fsLabel.textContent = isFs ? 'Quitter' : 'Plein écran';
+      }
+
+      btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) {
+              await docEl.requestFullscreen();
+            } else if (docEl.webkitRequestFullscreen) {
+              docEl.webkitRequestFullscreen();
+            } else {
+              showToast('Le plein écran n’est pas supporté par ce navigateur.');
+            }
+          } else {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+          }
+        } catch (err) {
+          showToast('Plein écran indisponible dans cet aperçu intégré.');
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+
+      /* ====================================================================
+         6. MODALE MINI-QUIZ INTERACTIF
+         ==================================================================== */
+      const quizModal = document.getElementById('quiz-modal');
+      const quizBody = document.getElementById('quiz-body');
+      const btnQuizNext = document.getElementById('btn-quiz-next');
+
+      let currentQuestionIdx = 0;
+      let quizScore = 0;
+
+      function renderQuizQuestion() {
+        const q = quizQuestions[currentQuestionIdx];
+        btnQuizNext.style.display = 'none';
+        btnQuizNext.textContent = currentQuestionIdx < quizQuestions.length - 1
+          ? 'Question suivante'
+          : 'Voir le résultat';
+
+        quizBody.innerHTML = `
+          <div class="quiz-progress">Question ${currentQuestionIdx + 1} sur ${quizQuestions.length}</div>
+          <div class="quiz-question">${q.question}</div>
+          <div class="quiz-options">
+            ${q.options.map((opt, idx) => `
+              <button class="quiz-option" type="button" data-idx="${idx}">${opt}</button>
+            `).join('')}
+          </div>
+          <div id="quiz-feedback" class="quiz-feedback"></div>
+        `;
+
+        const optionBtns = quizBody.querySelectorAll('.quiz-option');
+        const feedbackEl = document.getElementById('quiz-feedback');
+
+        optionBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chosenIdx = Number(btn.dataset.idx);
+            const isCorrect = chosenIdx === q.correctIndex;
+
+            optionBtns.forEach((b, i) => {
+              b.disabled = true;
+              if (i === q.correctIndex) b.classList.add('correct');
+              else if (i === chosenIdx && !isCorrect) b.classList.add('wrong');
+            });
+
+            if (isCorrect) quizScore++;
+
+            feedbackEl.textContent = (isCorrect ? '✔ ' : '✘ ') + q.explanation;
+            feedbackEl.className = `quiz-feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+            btnQuizNext.style.display = 'inline-flex';
+          });
+        });
+      }
+
+      function renderQuizResult() {
+        const msg = quizScore === quizQuestions.length
+          ? 'Parfait ! Vous maîtrisez la différence entre pages statiques et dynamiques.'
+          : quizScore >= 2
+            ? 'Très bien ! Vous avez compris l’essentiel du fonctionnement.'
+            : 'N’hésitez pas à relancer les simulations pour bien visualiser les différences !';
+
+        quizBody.innerHTML = `
+          <div class="quiz-score-box">
+            <div class="quiz-score-num">${quizScore} / ${quizQuestions.length}</div>
+            <p style="font-size:0.95rem; color:var(--text-secondary); margin-bottom:16px;">${msg}</p>
+            <button id="btn-quiz-restart" class="btn btn-compare" type="button">Recommencer le quiz</button>
+          </div>
+        `;
+        btnQuizNext.style.display = 'none';
+
+        document.getElementById('btn-quiz-restart').addEventListener('click', () => {
+          currentQuestionIdx = 0;
+          quizScore = 0;
+          renderQuizQuestion();
+        });
+      }
+
+      document.getElementById('btn-open-quiz').addEventListener('click', () => {
+        currentQuestionIdx = 0;
+        quizScore = 0;
+        renderQuizQuestion();
+        quizModal.classList.add('open');
+      });
+
+      btnQuizNext.addEventListener('click', () => {
+        currentQuestionIdx++;
+        if (currentQuestionIdx < quizQuestions.length) {
+          renderQuizQuestion();
+        } else {
+          renderQuizResult();
+        }
+      });
+
+      function closeQuiz() {
+        quizModal.classList.remove('open');
+      }
+
+      document.getElementById('btn-close-quiz').addEventListener('click', closeQuiz);
+      quizModal.addEventListener('click', (e) => {
+        if (e.target === quizModal) closeQuiz();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && quizModal.classList.contains('open')) {
+          closeQuiz();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
