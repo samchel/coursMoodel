@@ -1,0 +1,211 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Évaluation HTML5</title>
+<meta name="claude:search" content="Évaluation interactive en français sur HTML5 : liens, médias, listes, tableaux, formulaires et validation. QCM, vrai ou faux, glisser-déposer et code à compléter, note sur 20 et corrigé après le test.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Une colonne de copie d'examen, barre de progression collante */
+:root{--bg:#f3f5f9;--card:#fff;--fg:#1b2233;--mut:#5a6478;--line:#d5dbe7;--acc:#2f55d4;--soft:#e8edfc;--ok:#137a46;--okbg:#e2f4e9;--ko:#b3261e;--kobg:#fce8e6;--code:#1e2436;--codefg:#e6e9f2;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131c;--card:#181c28;--fg:#e8ebf4;--mut:#a1aabe;--line:#30374a;--acc:#8aa4ff;--soft:#222a48;--ok:#62d394;--okbg:#14321f;--ko:#ff9b92;--kobg:#3b1c1b;--code:#0a0d15;--codefg:#e6e9f2;--onacc:#10131c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10131c;--card:#181c28;--fg:#e8ebf4;--mut:#a1aabe;--line:#30374a;--acc:#8aa4ff;--soft:#222a48;--ok:#62d394;--okbg:#14321f;--ko:#ff9b92;--kobg:#3b1c1b;--code:#0a0d15;--codefg:#e6e9f2;--onacc:#10131c;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:720px;margin:auto;padding-block:24px 56px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:2rem}h2{font-size:1.25rem;margin-top:16px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+h2 small,.mut{color:var(--mut);font:400 .85rem Inter,system-ui,sans-serif}
+p{margin:0}
+code,.mono,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:10px;display:flex;align-items:center;gap:12px}
+.track{flex:1;height:8px;background:var(--line);border-radius:8px;overflow:hidden}.track i{display:block;height:100%;width:0;background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.good{border-color:var(--ok)}.card.bad{border-color:var(--ko)}
+label.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+label.opt:has(:checked){border-color:var(--acc);background:var(--soft)}
+label.opt.sol{border-color:var(--ok);background:var(--okbg)}label.opt.wrong{border-color:var(--ko);background:var(--kobg)}
+input{accent-color:var(--acc);margin-top:4px}
+button{font:600 .95rem Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);padding:10px 18px}
+button.sec{background:transparent;color:var(--acc)}
+button:focus-visible,.drop:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{font:600 .85rem "JetBrains Mono",ui-monospace,monospace;background:var(--soft);color:var(--fg);border:1px solid var(--acc);padding:6px 10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.chip.sel{background:var(--acc);color:var(--onacc)}
+.chip.good{background:var(--okbg);border-color:var(--ok);color:var(--fg)}.chip.bad{background:var(--kobg);border-color:var(--ko);color:var(--fg)}
+.ghost{position:fixed;pointer-events:none;z-index:20;transform:translate(-50%,-120%)}
+.drop{border:2px dashed var(--line);border-radius:8px;min-height:46px;padding:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;cursor:pointer}
+.drop.over{border-color:var(--acc);background:var(--soft)}
+.bank{background:var(--bg);border-style:solid}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cats>div{display:flex;flex-direction:column;gap:6px;min-width:0}.cats .drop{flex:1;min-height:120px;align-content:flex-start}
+pre{background:var(--code);color:var(--codefg);border-radius:8px;padding:14px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.83rem;line-height:2.9}
+pre .drop{display:inline-flex;vertical-align:middle;min-width:84px;min-height:36px;padding:2px;border-color:#7d89ab}
+pre .chip{color:#fff;background:#37456e}pre .chip.sel{background:#5a74d8}pre .chip.good{background:#17633c}pre .chip.bad{background:#8c2a24}
+.sol-text{font-size:.88rem;border-left:3px solid var(--ok);padding-left:10px}
+.score{font:700 3.2rem "Space Grotesk",system-ui,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:520px){.cats{grid-template-columns:1fr}.cats .drop{min-height:56px}}
+</style>
+<main>
+<h1>Évaluation : enrichir une page Web avec HTML5</h1>
+<p class="mut">Note sur 20. Le corrigé est disponible après avoir terminé le test. Pour le glisser-déposer, vous pouvez aussi toucher une étiquette puis toucher la case voulue.</p>
+<div class="bar"><div class="track"><i id="prog"></i></div><span id="count" class="mut"></span></div>
+<section id="result" class="card" hidden aria-live="polite"></section>
+<div id="quiz" style="display:flex;flex-direction:column;gap:16px"></div>
+<div id="confirm" class="card" hidden><p id="confirmText"></p><div class="actions"><button id="yes">Terminer quand même</button><button class="sec" id="no">Continuer le test</button></div></div>
+<div class="actions"><button id="finish">Terminer le test</button></div>
+</main>
+<script>
+const qcm=[
+["Quelle balise définit un lien hypertexte ?",["<a>","<link>","<href>","<nav>"],[0],"<a> crée un lien cliquable ; href en donne l'adresse."],
+["Quel attribut indique l'adresse de destination d'un lien ?",["href","src","target","alt"],[0],"href contient l'adresse de destination."],
+["Que fait target=\"_blank\" ?",["Il ouvre le lien dans un nouvel onglet","Il ouvre le lien dans le même onglet","Il masque le lien à l'écran","Il vérifie l'adresse du lien"],[0],"_blank ouvre la ressource dans un nouvel onglet."],
+["À quoi sert l'attribut alt d'une image ?",["Fournir un texte alternatif (accessibilité)","Définir la largeur de l'image","Indiquer le chemin de l'image","Ajouter une bordure à l'image"],[0],"Le texte de alt est lu par les lecteurs d'écran et affiché si l'image ne charge pas."],
+["Quelles balises permettent de construire une liste de définitions ?",["<dl>","<dt>","<dd>","<li>"],[0,1,2],"<dl> contient des termes <dt> et leurs descriptions <dd>. <li> sert aux listes <ul> et <ol>."],
+["Quels attributs participent à la validation d'un formulaire ?",["required","pattern","minlength","placeholder"],[0,1,2],"placeholder affiche seulement une indication ; il ne vérifie rien."],
+["Quelle balise ajoute un titre à un tableau ?",["<caption>","<thead>","<th>","<title>"],[0],"<caption> est le titre du tableau ; <title> est le titre de la page."],
+["Quel champ n'accepte que des valeurs de 18 à 60 ?",['<input type="number" min="18" max="60">','<input type="text" minlength="18" maxlength="60">','<input type="number" pattern="18-60">','<input type="range-text" value="18-60">'],[0],"min et max bornent la valeur ; minlength et maxlength bornent le nombre de caractères."]];
+const vf=[
+["L'attribut controls affiche les commandes de lecture d'un média.",true,"controls affiche lecture, pause, volume, etc."],
+["La validation HTML5 nécessite obligatoirement JavaScript.",false,"Les attributs HTML5 suffisent pour une validation de base."],
+["<ol> crée une liste ordonnée.",true,"<ol> = ordered list."],
+["<td> définit une cellule d'en-tête.",false,"L'en-tête est <th> ; <td> est une cellule de données."],
+["type=\"email\" vérifie le format de l'adresse saisie.",true,"Il vérifie le format, pas l'existence de l'adresse."],
+["La balise <source> sert à indiquer la source d'un média.",true,"Elle s'utilise dans <audio> et <video>."]];
+const assoc=[["<a>","Créer un lien"],["<video>","Intégrer une vidéo"],["<th>","Cellule d'en-tête d'un tableau"],["<form>","Définir un formulaire"],["<button>","Créer un bouton"],["<source>","Indiquer le fichier d'un média"]];
+const cats=["Listes","Tableaux","Formulaires"];
+const sorting=[["<ul>",0],["<dl>",0],["<caption>",1],["<thead>",1],["<tr>",1],["<label>",2],["<textarea>",2],["<option>",2]];
+const code=`<!-- Lien ouvert dans un nouvel onglet -->
+<a {0}="https://www.google.com" target="{1}">Google</a>
+
+<!-- Image accessible -->
+<img src="chat.jpg" {2}="Un chat">
+
+<!-- Audio avec commandes -->
+<audio {3}>
+  <{4} src="son.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Liste numérotée -->
+<{5}><li>Étape 1</li></ol>
+
+<!-- Email obligatoire, âge minimal 18 -->
+<input type="email" {6}>
+<input type="number" {7}="18">`;
+const blanks=["href","_blank","alt","controls","source","ol","required","min"];
+const extra=["src","title","ul","minlength"];
+
+const $=s=>document.querySelector(s),quiz=$("#quiz");
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let done=false,sel=null,parts,cards;
+
+function head(t,p){const h=el("h2",null,t);h.append(el("small",null,p+" points"));quiz.append(h)}
+function card(title){const c=el("section","card");if(title)c.append(el("strong",null,title));quiz.append(c);return c}
+function zone(accept,one,label){const z=el("div","drop");z.tabIndex=0;z.dataset.one=one?1:"";z.accept=accept;z.setAttribute("aria-label",label);return z}
+function chip(text,group){const b=el("button","chip",text);b.type="button";b.dataset.g=group;return b}
+
+function build(){
+ quiz.textContent="";done=false;sel=null;cards=[];
+ parts={"QCM":8,"Vrai ou faux":3,"Association":3,"Classement":2,"Code à compléter":4};
+ head("1. Choix multiples",8);
+ const choice=(q,opts,good,why,multi,part,pts,i)=>{
+  const c=card(q);if(multi)c.append(el("span","mut","Plusieurs réponses : cochez toutes les bonnes."));
+  const rows=opts.map(([t,ok])=>{const l=el("label","opt"),inp=el("input");inp.type=multi?"checkbox":"radio";inp.name=part+i;l.append(inp,el("span",t.startsWith("<")?"mono":"",t));c.append(l);return{l,inp,ok}});
+  cards.push({c,part,why,answered:()=>rows.some(r=>r.inp.checked),
+   score:()=>rows.every(r=>r.inp.checked===r.ok)?pts:0,max:pts,
+   solve:()=>rows.forEach(r=>{if(r.ok)r.l.classList.add("sol");else if(r.inp.checked)r.l.classList.add("wrong")})});
+ };
+ qcm.forEach(([q,o,g,w],i)=>choice((i+1)+". "+q,shuffle(o.map((t,k)=>[t,g.includes(k)])),g,w,g.length>1,"QCM",1,i));
+ head("2. Vrai ou faux",3);
+ vf.forEach(([q,a,w],i)=>choice(q,[["Vrai",a],["Faux",!a]],null,w,false,"Vrai ou faux",.5,i));
+
+ const dnd=(c,g,items,zones,part,pts,why,bank)=>{
+  zones.forEach(z=>cards.push({c,part,max:pts,z,answered:()=>!!z.querySelector(".chip"),
+   score:()=>{const x=z.querySelector(".chip");return x&&x.textContent===z.want?pts:0}}));
+ };
+ const bankFor=(g,texts)=>{const b=zone(g,false,"Étiquettes disponibles");b.classList.add("bank");shuffle(texts).forEach(t=>b.append(chip(t,g)));return b};
+
+ head("3. Glisser-déposer : associer",3);
+ let c=card("Placez chaque balise en face de son rôle."),b=bankFor("a",assoc.map(a=>a[0]));c.append(b);
+ shuffle(assoc).forEach(([t,r])=>{const row=el("div","row"),z=zone("a",true,r);z.want=t;row.append(el("span",null,r),z);c.append(row);
+  cards.push({c,part:"Association",max:.5,zones:[z],answer:t+" → "+r})});
+
+ head("4. Glisser-déposer : classer",2);
+ const c2=card("Rangez chaque balise dans sa famille.");c2.append(bankFor("s",sorting.map(s=>s[0])));
+ const grid=el("div","cats");const catZ=cats.map(n=>{const d=el("div"),z=zone("s",false,n);d.append(el("strong",null,n),z);grid.append(d);return z});c2.append(grid);
+ sorting.forEach(([t,k])=>cards.push({c:c2,part:"Classement",max:.25,tag:t,want:catZ[k],answer:t+" → "+cats[k]}));
+
+ head("5. Glisser-déposer : compléter le code",4);
+ const c3=card("Complétez le code. Certaines étiquettes ne servent pas.");c3.append(bankFor("c",blanks.concat(extra)));
+ const pre=el("pre");code.split(/\{(\d)\}/).forEach((s,i)=>{if(i%2){const z=zone("c",true,"Case "+(+s+1));z.want=blanks[s];pre.append(z);cards.push({c:c3,part:"Code à compléter",max:.5,zones:[z],answer:"Case "+(+s+1)+" : "+blanks[s]})}else pre.append(s)});c3.append(pre);
+
+ // évaluation des zones
+ cards.forEach(q=>{
+  if(q.zones){const z=q.zones[0];q.answered=()=>!!z.querySelector(".chip");q.score=()=>z.querySelector(".chip")?.textContent===z.want?q.max:0;
+   q.solve=()=>{const x=z.querySelector(".chip");if(x)x.classList.add(x.textContent===z.want?"good":"bad")}}
+  if(q.tag){const x=[...q.c.querySelectorAll(".chip")].find(e=>e.textContent===q.tag);q.answered=()=>!x.parentElement.classList.contains("bank");q.score=()=>x.parentElement===q.want?q.max:0;
+   q.solve=()=>{if(q.answered())x.classList.add(q.score()?"good":"bad")}}
+ });
+ $("#result").hidden=true;$("#confirm").hidden=true;$("#finish").hidden=false;update();
+}
+function update(){const n=cards.filter(q=>q.answered()).length;$("#prog").style.width=100*n/cards.length+"%";$("#count").textContent=n+" / "+cards.length+" réponses"}
+
+/* glisser-déposer : souris, tactile et clavier */
+function place(ch,z){
+ if(done||!ch||!z||z.accept!==ch.dataset.g)return;
+ if(z.dataset.one){const old=z.querySelector(".chip");if(old&&old!==ch)ch.closest(".card").querySelector(".bank").append(old)}
+ z.append(ch);ch.classList.remove("sel");sel=null;update();
+}
+function pick(ch){if(sel)sel.classList.remove("sel");sel=sel===ch?null:ch;if(sel)sel.classList.add("sel")}
+function tap(t){
+ if(done)return;const ch=t.closest(".chip"),z=t.closest(".drop");
+ if(sel&&z&&sel!==ch&&z.accept===sel.dataset.g)place(sel,z);else if(ch)pick(ch);
+}
+let drag=null,skip=false;
+quiz.addEventListener("pointerdown",e=>{skip=false;const ch=e.target.closest(".chip");if(ch&&!done)drag={ch,x:e.clientX,y:e.clientY,g:null}});
+const under=(x,y)=>document.elementFromPoint(x,y)?.closest(".drop");
+const clear=()=>document.querySelectorAll(".over").forEach(z=>z.classList.remove("over"));
+addEventListener("pointermove",e=>{
+ if(!drag)return;
+ if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;drag.g=drag.ch.cloneNode(true);drag.g.classList.add("ghost");document.body.append(drag.g)}
+ drag.g.style.left=e.clientX+"px";drag.g.style.top=e.clientY+"px";
+ if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
+ clear();const z=under(e.clientX,e.clientY);if(z&&z.accept===drag.ch.dataset.g)z.classList.add("over");
+});
+function end(e){if(!drag)return;if(drag.g){drag.g.remove();skip=true;if(e.type==="pointerup")place(drag.ch,under(e.clientX,e.clientY))}clear();drag=null}
+addEventListener("pointerup",end);addEventListener("pointercancel",end);
+quiz.addEventListener("click",e=>{if(skip){skip=false;return}if(e.target.closest(".drop"))tap(e.target)});
+quiz.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("drop")){e.preventDefault();tap(e.target)}});
+quiz.addEventListener("change",update);
+
+function finish(){
+ done=true;if(sel)sel.classList.remove("sel");sel=null;
+ $("#confirm").hidden=true;$("#finish").hidden=true;
+ quiz.querySelectorAll("input,.chip").forEach(i=>i.disabled=true);
+ const got={};let total=0;cards.forEach(q=>{const s=q.score();got[q.part]=(got[q.part]||0)+s;total+=s});
+ const fr=n=>n.toLocaleString("fr-FR");
+ const r=$("#result");r.textContent="";r.hidden=false;
+ r.append(el("div","score",fr(total)+" / 20"),el("strong",null,total>=16?"Très bien, le chapitre est maîtrisé.":total>=12?"Bien, quelques points à revoir.":total>=10?"Passable, relisez les parties faibles.":"À retravailler : relisez le cours puis recommencez."));
+ for(const p in parts)r.append(el("div",null,p+" : "+fr(got[p]||0)+" / "+parts[p]));
+ const a=el("div","actions"),s=el("button",null,"Voir le corrigé"),again=el("button","sec","Recommencer");
+ s.onclick=()=>{s.hidden=true;correct()};again.onclick=()=>{build();scrollTo(0,0)};a.append(s,again);r.append(a);
+ r.scrollIntoView({block:"center"});
+}
+function correct(){
+ const groups=new Map();
+ cards.forEach(q=>{q.solve();if(!groups.has(q.c))groups.set(q.c,[]);groups.get(q.c).push(q)});
+ groups.forEach((qs,c)=>{
+  c.classList.add(qs.every(q=>q.score()===q.max)?"good":"bad");
+  const d=el("div","sol-text");
+  if(qs[0].why)d.textContent=(qs[0].score()?"Correct. ":"Incorrect. ")+qs[0].why;
+  else{d.append(el("strong",null,"Solution"));qs.forEach(q=>d.append(el("div","mono",(q.score()?"✓ ":"✗ ")+q.answer)))}
+  c.append(d);
+ });
+ quiz.scrollIntoView();
+}
+$("#finish").onclick=()=>{const left=cards.filter(q=>!q.answered()).length;if(!left)return finish();$("#confirmText").textContent="Il reste "+left+" réponse(s) vide(s). Elles seront comptées fausses.";$("#confirm").hidden=false;$("#finish").hidden=true};
+$("#yes").onclick=finish;$("#no").onclick=()=>{$("#confirm").hidden=true;$("#finish").hidden=false};
+build();
+</script>
+
+</body></html>
